@@ -1,0 +1,6 @@
+- insert:
+    - id: fat-fish-pet
+      name: "dsh-fat-fish-pet"
+      config:
+        # Empty means ~/.dsh/state/fat-fish-superagent (or $DSH_HOME/state/...).
+        stateDir: ""

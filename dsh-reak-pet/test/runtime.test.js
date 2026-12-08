@@ -1,0 +1,97 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { Runtime } from '../src/host/runtime.js'
+
+function stubAgent(id) {
+  const messages = []
+  return {
+    id,
+    messages,
+    session: { id },
+    followup(message) { messages.push(message) },
+    steer(message) { messages.push(message) },
+    inject(message) { messages.push(message) },
+    ctx: {
+      tools: { register() { return () => {} }, restrict() { return () => {} } },
+      systemPrompt: { section() { return () => {} } },
+    },
+  }
+}
+
+/** Mock the real dsh API shape: agents.get/create, sessions.flush, sessionTitle.rename. */
+function stubCtx() {
+  const registry = new Map()
+  const routes = []
+  const agents = {
+    get: (id) => registry.get(String(id)),
+    async create({ sessionId }) {
+      const agent = stubAgent(String(sessionId))
+      registry.set(agent.id, agent)
+      return { agent, session: agent.session }
+    },
+  }
+  return {
+    agents,
+    routes,
+    registry,
+    logger: { info() {}, warn() {}, error() {} },
+    webServer: {
+      host: '127.0.0.1',
+      port: 3082,
+      register(route) { routes.push(route); return () => {} },
+    },
+    sessions: { async flush() { return true } },
+    sessionTitle: { rename() {} },
+    permissionPresets: { set() {} },
+    effect() {},
+    on() {},
+  }
+}
+
+function requestVisitor(method, path, body) {
+  const chunks = []
+  let status = 200
+  return {
+    req: {
+      method,
+      url: path,
+      headers: { host: '127.0.0.1:3082', 'x-fatfish-request': '1' },
+      async *[Symbol.asyncIterator]() { if (body !== undefined) yield Buffer.from(JSON.stringify(body)) },
+    },
+    res: {
+      writeHead(value) { status = value },
+      end(text) { chunks.push(text) },
+    },
+    answer: () => ({ status, value: chunks.join('') ? JSON.parse(chunks.join('')) : undefined }),
+  }
+}
+
+test('host runtime creates a mandated ticket through the management API', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fatfish-runtime-'))
+  const ctx = stubCtx()
+  const runtime = new Runtime(ctx, { stateDir: join(dir, 'state') })
+  try {
+    await runtime.ready
+    const route = ctx.routes[0]
+    assert.ok(route, 'management prefix registered')
+    const visitor = requestVisitor('POST', '/fat-fish/api/tickets', { text: '写个小测试', source: 'panel' })
+    await route.handler(visitor.req, visitor.res)
+    const created = visitor.answer()
+    assert.equal(created.status, 200)
+    assert.ok(created.value.ticketId)
+    assert.equal(created.value.ticket.status, 'open')
+    await runtime.effects.idle('launch')
+    const state = requestVisitor('GET', '/fat-fish/api/state')
+    await route.handler(state.req, state.res)
+    assert.equal(state.answer().value.tickets.length, 1)
+    const worker = [...ctx.registry.values()].find((agent) => agent.id.startsWith('fatfish-worker-'))
+    assert.ok(worker, 'a worker Session was created')
+    assert.ok(worker.messages.length >= 1, 'the task was delivered to the worker')
+  } finally {
+    await runtime.stop()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

@@ -1,0 +1,76 @@
+# dsh-fat-fish-pet
+
+一条圆滚滚的小肥鱼，守着一个真正能干活的 super agent 工作台。派活生成工单，每个工单带一份授权（Mandate）和独立的执行 Session；只在需要你回答或确认时才开口，回复还会念出来（可静音）。
+
+## 它怎么工作
+
+面板/B站巡检把一个请求投递进来（`Trigger`）→ 主 Session 研判并接单 → 生成带 Mandate 的工单（`Ticket`）→ 每个工单起一个独立 worker Session 执行 → worker 用 `fatfish_report` / `fatfish_ask` 汇报 → 只有需要人决定或结果可用时才通知你。
+
+- 领域状态只由 `Engine` 写入 SQLite，所有写入在一个事务里完成。
+- 副作用（起 worker、投递、通知）走持久化队列，崩溃后重放，靠 kind+key 去重。
+- 工单停止时 Mandate 不可变，只记录撤回时间。
+- worker 只有自己工单的工具集，主 Session 才有路由/研判工具。
+- **生态能力**：插件通过 `ctx.skills.register()` 挂载内置 `fatfish-worker-playbook` skill，worker 的 systemPrompt 引导它先加载该 playbook；联网用 dsh 全局的 `web_search` / `web_fetch` 工具（desktop profile 已加载 `dsh-skill`、`tool-skill`、`tool-web`、`web-search-deepseek`）。这些是全局工具，随宿主自动继承给 agent，插件不重复注册。
+
+## 安装
+
+本插件已作为 `link:` 依赖装进 desktop profile。若要重装或换机器：
+
+```bash
+# 持久安装（写进 profile 的 dsh.profile.bundles）
+dsh plugin --profile desktop add "C:/Users/KARES/Desktop/Github/deepseek/fat-fish-pet"
+
+# 临时试用（不改 profile，重启即失效）
+dsh --profile desktop --patch ./cordis.patch.yml
+```
+
+**插件改动不会热更新到已运行的宿主进程——必须重启 dsh 才生效**（除非该 profile 启用了 `dsh-hmr`）。
+
+## 卸载
+
+```bash
+dsh plugin --profile desktop remove dsh-fat-fish-pet
+```
+
+卸载后工单数据保留在状态目录里（见下），不会随插件删除；要彻底清数据，手动删除该目录。
+
+## 配置
+
+插件 id `fat-fish-pet`，唯一配置项在 `cordis.patch.yml`：
+
+```yaml
+- insert:
+    - id: fat-fish-pet
+      name: "dsh-fat-fish-pet"
+      config:
+        stateDir: ""   # 空 = ~/.dsh/state/fat-fish-superagent（或 $DSH_HOME/state/...）
+```
+
+`stateDir` 是 SQLite 数据库、worker 工作目录和投递去重记录的位置。改它之前先停掉宿主，否则可能有两个进程写同一个库。
+
+面板里的运行时策略（无需改配置文件，存在数据库里）：`acceptMode`（off/observe/auto）、`paused`、`maxWorkers`（1-16）、各来源开关。
+
+## 管理 API
+
+host 提供只监听 loopback 的管理接口 `/fat-fish/api/*`，要求同源 + `x-fatfish-request: 1` 头：
+
+- `GET /state` 工作台总览 · `GET /health` 健康检查
+- `POST /tickets` 派活（`{ text, source: panel|handoff, idempotencyKey }`）
+- `GET /tickets/:id` · `POST /tickets/:id/{answer,stop,retry,status,handback}`
+- `POST /pause` `{ paused: boolean }`
+
+B站巡检等插件可通过 `window.__DSH_FISH__.ask(text, source)` 移交任务，兼容旧句柄。
+
+## 验证
+
+```bash
+npm test                    # 领域逻辑 + host 运行时（精简测试，6 项）
+python scripts/verify_plugin.py .    # 结构校验（需 cordis-plugin-generator skill）
+python scripts/audit_plugin.py .     # 授权面与行为审计
+```
+
+## 注意
+
+- 需要 Node >= 22.5（用内置 `node:sqlite`，无第三方运行时依赖）。
+- 宿主必须把 web server 绑在 `127.0.0.1`；否则面板会离线（管理 API 只在 loopback 上注册）。
+- `locale/*.json` 只放插件市场用的 meta 描述；面板的 59 条文案内联在 `client.js`，两处不冲突。
