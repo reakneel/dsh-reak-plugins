@@ -429,7 +429,7 @@ export class Engine {
         triggerId: report.questionForTriggerId,
       } : state === 'progress' ? ticket.attention : null
       ticket.updatedAt = entry.at
-      if (['failed', 'blocked'].includes(state)) {
+      if (['waiting', 'failed', 'blocked'].includes(state) || Boolean(report.question)) {
         const active = ticket.assignments.find((item) => item.state === 'running' || item.state === 'starting')
         if (active) { active.state = 'ended'; active.endedAt = entry.at }
       }
