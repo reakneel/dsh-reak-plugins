@@ -270,7 +270,9 @@ export class Engine {
       const ticket = this.store.tickets.get(ticketId)
       if (!open(ticket)) throw new UserError('ticketEnded', '工单已结束')
       const current = ticket.assignments.at(-1)
-      if (!current || current.state === 'running') throw new UserError('notRetryable', '工单当前不能重试')
+      if (!current || current.state !== 'ended' || !['failed', 'blocked'].includes(ticket.latestReport?.state)) {
+        throw new UserError('notRetryable', '只有失败或受阻的工单可以重试')
+      }
       current.state = 'ended'
       current.endedAt = now()
       const assignment = newAssignment(ticket)
