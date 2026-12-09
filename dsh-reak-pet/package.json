@@ -1,6 +1,6 @@
 {
   "name": "dsh-fat-fish-pet",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "A chubby little fish with a super agent workbench: tickets, mandates, workers and a panel that only asks for attention when needed.",
