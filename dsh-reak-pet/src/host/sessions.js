@@ -289,11 +289,14 @@ export class Sessions {
 
   cancelTicket(ticketId) {
     const controller = this.workerControllers.get(ticketId)
-    if (controller && !controller.signal.aborted) controller.abort(new Error('Ticket stopped; mandate withdrawn'))
+    const shouldCancel = !controller || !controller.signal.aborted
+    if (controller && shouldCancel) controller.abort(new Error('Ticket stopped; mandate withdrawn'))
     const agent = this.ctx.agents?.get?.(`fatfish-worker-${ticketId}`)
     // DSH's public Agent.cancel() aborts the active turn and clears queued work.
-    try { agent?.cancel?.({ kind: 'parent' }) } catch (error) {
-      this.ctx.logger?.warn?.('fat-fish: worker cancellation failed for %s: %s', ticketId, String(error))
+    if (shouldCancel) {
+      try { agent?.cancel?.({ kind: 'parent' }) } catch (error) {
+        this.ctx.logger?.warn?.('fat-fish: worker cancellation failed for %s: %s', ticketId, String(error))
+      }
     }
     return Boolean(controller || agent)
   }
