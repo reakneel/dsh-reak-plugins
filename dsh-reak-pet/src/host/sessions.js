@@ -164,18 +164,24 @@ export class Sessions {
    */
   async ensure(id, cwd, title, role) {
     const ctx = this.ctx
-    if (!ctx.agents?.get || !ctx.agents?.create) return undefined
+    if (!ctx.agents?.get || !ctx.agents?.create) {
+      throw new Error('DSH agents registry is unavailable; check the dsh-agent and dsh-agent-loop profile rows')
+    }
     let agent = ctx.agents.get(id)
     if (!agent) {
       try {
         const handle = await ctx.agents.create({ sessionId: id, meta: { cwd } })
         agent = handle?.agent ?? handle
+        if (!agent) throw new Error('ctx.agents.create() returned an empty AgentHandle')
       } catch (error) {
-        ctx.logger?.warn?.('fat-fish: create agent %s failed: %s', id, String(error))
-        return undefined
+        const detail = error instanceof Error ? error.message : String(error)
+        ctx.logger?.error?.('fat-fish: create agent %s failed: %s', id, detail)
+        throw new Error(`Fat Fish could not create DSH Agent "${id}": ${detail}`, { cause: error })
       }
     }
-    if (!agent?.ctx || !agent?.session) return undefined
+    if (!agent?.ctx || !agent?.session) {
+      throw new Error(`DSH Agent "${id}" is missing its scoped context or Session; verify the installed dsh-agent-loop version`)
+    }
     if (typeof agent.cancel !== 'function' || typeof agent.whenIdle !== 'function') {
       throw new Error('DSH Agent.cancel() and Agent.whenIdle() are required for safe Fat Fish worker shutdown')
     }
