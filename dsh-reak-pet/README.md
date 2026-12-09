@@ -19,7 +19,7 @@
 - 工具隔离通过 DSH agent-scope 的 `tools.restrict({ allow })` 实施；文件写入边界由 `workspace-write` 沙箱实施。两者职责不同，不能把工具可见性限制误认为文件沙箱。
 - 停止工单会撤回 Mandate、清理待处理副作用，并调用 DSH 公共 `Agent.cancel()` 中断当前 Worker turn、清空排队输入。Worker 自身的 Fat Fish 工具也会在执行前检查工单是否仍开放。
 - Worker 报告 `waiting`、`blocked`、`failed` 或提出人工问题时会释放并结束当前 Assignment；人工回复会创建新 Assignment。失败/受阻可重试；并发槽位在 SQLite 事务中先预留再启动，避免并发超限。
-- `observe` 只进入主控研判队列，不直接接单；`auto` 才会自动接收明确请求。HTTP 未传 `idempotencyKey` 时使用稳定请求指纹，巡检移交按 bot 来源记录。
+- `observe` 只进入主控研判队列，不直接接单；`auto` 才会自动接收明确请求。HTTP 未传 `idempotencyKey` 时使用稳定请求指纹；若要再次提交完全相同的任务文本，请传入新的 `idempotencyKey`。巡检移交按 bot 来源记录。
 
 **宿主要求：**需要可用的 `ctx.permissionPresets`、agent-scoped `ctx.tools.schemas/restrict`、`workspace-write` sandbox 和 DSH Agent `cancel()` API。关键安全能力缺失时插件会 fail closed，不会回退到全权限 Worker。首次写入可能触发 DSH 审批，请在宿主界面完成确认。
 
