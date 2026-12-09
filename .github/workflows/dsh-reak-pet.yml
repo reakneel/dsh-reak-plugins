@@ -1,0 +1,29 @@
+name: dsh-reak-pet
+
+on:
+  push:
+    branches: [main, "fix/**"]
+    paths:
+      - "dsh-reak-pet/**"
+      - ".github/workflows/dsh-reak-pet.yml"
+  pull_request:
+    paths:
+      - "dsh-reak-pet/**"
+      - ".github/workflows/dsh-reak-pet.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Fat Fish tests
+        working-directory: dsh-reak-pet
+        run: npm test
