@@ -345,6 +345,7 @@ export class Engine {
       assignment.endedAt = now()
       assignment.error = String(error ?? 'Worker 启动失败').slice(0, 1000)
       ticket.latestReport = { state: 'failed', summary: `Worker 启动失败：${assignment.error}`, at: assignment.endedAt }
+      ticket.attention = null
       ticket.updatedAt = assignment.endedAt
       this.store.tickets.save(ticket)
       this.emit({ type: 'assignment.failed', ticketId, assignmentId, error: assignment.error })
