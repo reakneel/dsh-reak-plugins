@@ -64,7 +64,8 @@ function routes(host) {
       // Stable fallback makes retries of the same request idempotent. Callers that
       // intentionally submit identical text again should provide a fresh idempotencyKey.
       const scope = String(input.scope ?? text).trim()
-      const external = String(input.idempotencyKey ?? host.key(`${source}:${actor.id}:${scope}`))
+      const suppliedKey = typeof input.idempotencyKey === 'string' ? input.idempotencyKey.trim() : ''
+      const external = suppliedKey || host.key(`${source}:${actor.id}:${scope}`)
       const result = host.receive({
         id: `trg-${host.key(`${source}:${external}`)}`,
         externalId: external,
