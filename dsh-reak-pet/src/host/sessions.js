@@ -209,10 +209,9 @@ export class Sessions {
       if (!allow.includes('bash')) throw new Error('Fat Fish worker requires the inherited bash tool; refusing an unrestricted Session')
       disposers.push(agent.ctx.tools.restrict({ allow }))
     }
-    const controller = master ? undefined : new AbortController()
-    if (controller) this.workerControllers.set(ticket.id, controller)
+    if (!master && !this.workerControllers.has(ticket.id)) this.workerControllers.set(ticket.id, new AbortController())
     const assertActive = () => {
-      controller?.signal.throwIfAborted()
+      this.workerControllers.get(ticketId)?.signal.throwIfAborted()
       const current = ticketId ? this.store.tickets.get(ticketId) : undefined
       if (ticketId && (!current || current.status !== 'open')) throw new Error('Ticket mandate has been withdrawn')
     }
@@ -284,6 +283,11 @@ export class Sessions {
 
   notify(name, summary) { this.effects.enqueue('notice', name, { summary }) }
 
+  prepareTicket(ticketId) {
+    const current = this.workerControllers.get(ticketId)
+    if (!current || current.signal.aborted) this.workerControllers.set(ticketId, new AbortController())
+  }
+
   cancelTicket(ticketId) {
     const controller = this.workerControllers.get(ticketId)
     if (controller && !controller.signal.aborted) controller.abort(new Error('Ticket stopped; mandate withdrawn'))
@@ -309,8 +313,7 @@ export class Sessions {
   }
 
   dispose() {
-    for (const controller of this.workerControllers.values()) controller.abort(new Error('Plugin shutting down'))
-    this.workerControllers.clear()
+    for (const ticketId of [...this.workerControllers.keys()]) this.cancelTicket(ticketId)
     for (const agent of [...this.bindings.keys()]) this.release(agent)
   }
 }
