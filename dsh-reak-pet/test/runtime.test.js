@@ -136,3 +136,40 @@ test('handoff retries are idempotent and retain bot provenance', async () => {
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+
+test('host restart converts uncertain running assignments into retryable failures', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fatfish-recovery-'))
+  const stateDir = join(dir, 'state')
+  const firstCtx = stubCtx()
+  const firstRuntime = new Runtime(firstCtx, { stateDir })
+  let ticketId
+  try {
+    await firstRuntime.ready
+    const visitor = requestVisitor('POST', '/fat-fish/api/tickets', { text: '重启恢复测试' })
+    await firstCtx.routes[0].handler(visitor.req, visitor.res)
+    ticketId = visitor.answer().value.ticketId
+    await firstRuntime.effects.idle('launch')
+    assert.equal(firstRuntime.store.tickets.get(ticketId).assignments[0].state, 'running')
+  } finally {
+    await firstRuntime.stop()
+  }
+
+  const secondCtx = stubCtx()
+  const secondRuntime = new Runtime(secondCtx, { stateDir })
+  try {
+    await secondRuntime.ready
+    let ticket = secondRuntime.store.tickets.get(ticketId)
+    assert.equal(ticket.status, 'open')
+    assert.equal(ticket.assignments[0].state, 'ended')
+    assert.equal(ticket.latestReport.state, 'failed')
+    secondRuntime.engine.retryTicket(ticketId)
+    await secondRuntime.effects.idle('launch')
+    ticket = secondRuntime.store.tickets.get(ticketId)
+    assert.equal(ticket.assignments.length, 2)
+    assert.equal(ticket.assignments[1].state, 'running')
+  } finally {
+    await secondRuntime.stop()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
