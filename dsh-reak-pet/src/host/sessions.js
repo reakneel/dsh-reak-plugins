@@ -176,7 +176,9 @@ export class Sessions {
       }
     }
     if (!agent?.ctx || !agent?.session) return undefined
-    if (typeof agent.cancel !== 'function') throw new Error('DSH Agent.cancel() is required for safe Fat Fish worker shutdown')
+    if (typeof agent.cancel !== 'function' || typeof agent.whenIdle !== 'function') {
+      throw new Error('DSH Agent.cancel() and Agent.whenIdle() are required for safe Fat Fish worker shutdown')
+    }
     // Pin every session to the confined workspace preset; never inherit an elevated
     // danger-full-access session by accident.
     if (typeof ctx.permissionPresets?.set !== 'function') {
@@ -291,7 +293,9 @@ export class Sessions {
 
   async waitTicketIdle(ticketId) {
     const agent = this.ctx.agents?.get?.(`fatfish-worker-${ticketId}`)
-    if (typeof agent?.whenIdle === 'function') await agent.whenIdle()
+    if (!agent) return
+    if (typeof agent.whenIdle !== 'function') throw new Error('DSH Agent.whenIdle() is required to recover an interrupted worker safely')
+    await agent.whenIdle()
   }
 
   cancelTicket(ticketId) {
@@ -320,8 +324,10 @@ export class Sessions {
     }
   }
 
-  dispose() {
-    for (const ticketId of [...this.workerControllers.keys()]) this.cancelTicket(ticketId)
+  async dispose() {
+    const ticketIds = [...this.workerControllers.keys()]
+    for (const ticketId of ticketIds) this.cancelTicket(ticketId)
+    await Promise.all(ticketIds.map((ticketId) => this.waitTicketIdle(ticketId)))
     for (const agent of [...this.bindings.keys()]) this.release(agent)
   }
 }
