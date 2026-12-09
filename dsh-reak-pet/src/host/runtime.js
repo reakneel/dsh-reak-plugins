@@ -52,6 +52,7 @@ export class Runtime {
 
   emit(event) {
     if (event.type === 'ticket.created') this.sessions.notify(event.ticketId, `新工单 ${event.ticketId} 已创建`)
+    else if (event.type === 'ticket.ended' || (event.type === 'ticket.reported' && ['ready', 'dropped', 'failed', 'blocked'].includes(event.state))) this.sessions.cancelTicket(event.ticketId)
     else if (event.type === 'ticket.answered') this.sessions.notify(event.ticketId, `工单 ${event.ticketId} 收到人工回复`)
     else if (event.type === 'ticket.handback') this.sessions.relay(`handback:${event.ticketId}:${event.triggerId}`,
       `工单 ${event.ticketId} 把触发 ${event.triggerId} 交回：${event.reason ?? ''}`)
@@ -80,7 +81,8 @@ export class Runtime {
       await this.sessions.prompt(this.masterId, `assess:${triggerId}`,
         `请研判候选触发 ${triggerId}：\n${trigger.text}\n用 fatfish_decide 给出 accept / stop / ignore。`, 'queue')
     }, { limit: () => 2 })
-    await this.sessions.ensure(this.masterId, this.stateDir, '肥鱼 super agent 主 Session', 'orchestrator')
+    const master = await this.sessions.ensure(this.masterId, this.stateDir, '肥鱼 super agent 主 Session', 'orchestrator')
+    if (!master) throw new Error('DSH orchestrator Session could not be created; plugin initialization aborted')
     this.effects.start()
     this.configured = true
     this.ctx.logger?.info?.('fat-fish super agent ready at %s', this.stateDir)
