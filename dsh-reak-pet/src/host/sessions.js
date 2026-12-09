@@ -291,7 +291,6 @@ export class Sessions {
   cancelTicket(ticketId) {
     const controller = this.workerControllers.get(ticketId)
     if (controller && !controller.signal.aborted) controller.abort(new Error('Ticket stopped; mandate withdrawn'))
-    this.workerControllers.delete(ticketId)
     const agent = this.ctx.agents?.get?.(`fatfish-worker-${ticketId}`)
     // DSH's public Agent.cancel() aborts the active turn and clears queued work.
     try { agent?.cancel?.({ kind: 'parent' }) } catch (error) {
