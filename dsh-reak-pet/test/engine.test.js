@@ -96,6 +96,60 @@ test('paused policy ignores new explicit requests', () => {
   }
 })
 
+
+test('observe mode records explicit requests for assessment without launching', () => {
+  const f = fixture()
+  try {
+    f.store.savePolicy({ ...f.store.policy(), acceptMode: 'observe' })
+    const result = f.engine.receive(request('先观察这个请求'))
+    assert.equal(result.ticketId, undefined)
+    assert.equal(result.assessing, true)
+    assert.equal(f.effects.pending('assessment', result.triggerId), true)
+    assert.equal(f.effects.pending('launch', result.triggerId), false)
+  } finally {
+    f.store.close(); rmSync(f.dir, { recursive: true, force: true })
+  }
+})
+
+test('worker reservations enforce maxWorkers atomically', () => {
+  const f = fixture()
+  try {
+    f.store.savePolicy({ ...f.store.policy(), maxWorkers: 1 })
+    const first = f.engine.receive(request('任务一'))
+    const second = f.engine.receive(request('任务二'))
+    const firstAssignment = f.store.tickets.get(first.ticketId).assignments[0]
+    const secondAssignment = f.store.tickets.get(second.ticketId).assignments[0]
+    assert.equal(f.engine.reserveAssignment(first.ticketId, firstAssignment.id), true)
+    assert.equal(f.engine.reserveAssignment(second.ticketId, secondAssignment.id), false)
+    assert.equal(f.store.tickets.get(first.ticketId).assignments[0].state, 'starting')
+    assert.equal(f.store.tickets.get(second.ticketId).assignments[0].state, 'pending')
+  } finally {
+    f.store.close(); rmSync(f.dir, { recursive: true, force: true })
+  }
+})
+
+test('failed and blocked reports release the assignment and permit retry', () => {
+  const f = fixture()
+  try {
+    const { ticketId } = f.engine.receive(request('处理一个受阻任务'))
+    const first = f.store.tickets.get(ticketId).assignments[0]
+    assert.equal(f.engine.reserveAssignment(ticketId, first.id), true)
+    assert.equal(f.engine.assignmentStarted(ticketId, first.id), true)
+    f.engine.report(ticketId, { state: 'blocked', summary: '需要人工授权' })
+    let ticket = f.store.tickets.get(ticketId)
+    assert.equal(ticket.status, 'open')
+    assert.equal(ticket.assignments[0].state, 'ended')
+    assert.equal(stageOf(ticket), 'person/blocked')
+    f.engine.retryTicket(ticketId)
+    ticket = f.store.tickets.get(ticketId)
+    assert.equal(ticket.assignments.length, 2)
+    assert.equal(ticket.assignments[1].state, 'pending')
+    assert.equal(ticket.latestReport, null)
+  } finally {
+    f.store.close(); rmSync(f.dir, { recursive: true, force: true })
+  }
+})
+
 test('effects run after start and retry with backoff', async () => {
   const f = fixture()
   const done = []
