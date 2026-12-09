@@ -176,6 +176,7 @@ export class Sessions {
       }
     }
     if (!agent?.ctx || !agent?.session) return undefined
+    if (typeof agent.cancel !== 'function') throw new Error('DSH Agent.cancel() is required for safe Fat Fish worker shutdown')
     // Pin every session to the confined workspace preset; never inherit an elevated
     // danger-full-access session by accident.
     if (typeof ctx.permissionPresets?.set !== 'function') {
