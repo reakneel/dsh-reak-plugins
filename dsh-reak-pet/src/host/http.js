@@ -58,16 +58,19 @@ function routes(host) {
       if (!text) throw new RouteError(400, '任务内容不能为空')
       const source = input.source === 'handoff' ? 'handoff' : 'panel'
       const actor = {
-        kind: 'human',
+        kind: source === 'handoff' ? 'bot' : 'human',
         id: String(input.actor ?? (source === 'handoff' ? 'bilibili-patrol' : 'fish-panel')),
       }
-      const external = String(input.idempotencyKey ?? `${text}:${actor.id}:${Date.now()}`)
+      // Stable fallback makes retries of the same request idempotent. Callers that
+      // intentionally submit identical text again should provide a fresh idempotencyKey.
+      const scope = String(input.scope ?? text).trim()
+      const external = String(input.idempotencyKey ?? host.key(`${source}:${actor.id}:${scope}`))
       const result = host.receive({
         id: `trg-${host.key(`${source}:${external}`)}`,
         externalId: external,
         source,
         kind: 'request',
-        scope: input.scope ?? external,
+        scope: scope || external,
         text,
         actor,
       })
