@@ -85,7 +85,7 @@ function mainTools(engine) {
   ]
 }
 
-function workerTools(engine, ticketId) {
+function workerTools(engine, ticketId, assertActive = () => {}) {
   const ticket = () => engine.store.tickets.get(ticketId)
   return [
     {
@@ -97,6 +97,7 @@ function workerTools(engine, ticketId) {
         question: str('One concrete question for a person, only when their decision is needed.', 2000),
       }, ['state', 'summary']),
       execute: async (args) => {
+        assertActive()
         const current = ticket()
         if (!current) throw new Error('Ticket ended')
         engine.inputsRead(ticketId, current.inputs.filter((input) => !input.read).map((input) => input.id))
@@ -111,13 +112,14 @@ function workerTools(engine, ticketId) {
       name: 'fatfish_ask',
       description: 'Ask one concrete question and pause this ticket until a person answers.',
       schema: object({ question: str('The single question to ask.', 2000) }, ['question']),
-      execute: async (args) => engine.view(engine.report(ticketId, { state: 'progress', summary: '等你回复', question: args.question })),
+      execute: async (args) => { assertActive(); return engine.view(engine.report(ticketId, { state: 'progress', summary: '等你回复', question: args.question })) },
     },
     {
       name: 'fatfish_ticket_context',
       description: 'Read this ticket’s mandate, origin and undelivered context.',
       schema: object({}),
       execute: async () => {
+        assertActive()
         const current = ticket()
         if (!current) throw new Error('Ticket ended')
         return {
@@ -141,12 +143,15 @@ export class Sessions {
     this.masterId = masterId
     this.lifetime = lifetime
     this.bindings = new Map()
+    this.workerControllers = new Map()
   }
 
   install() {
     // register() binds its disposer to the ctx lifecycle internally; no manual cleanup needed.
     try { this.ctx.skills?.register?.(WORKER_PLAYBOOK) } catch (error) { this.ctx.logger?.warn?.('fat-fish: skill register failed: %s', String(error)) }
-    this.ctx.on('agent/created', ({ agent }) => { void this.decorate(agent) })
+    this.ctx.on('agent/created', ({ agent }) => {
+      void this.decorate(agent).catch((error) => this.ctx.logger?.warn?.('fat-fish: agent decoration failed: %s', String(error)))
+    })
     this.ctx.on('agent/disposed', ({ agent }) => { this.release(agent) })
     this.effects.handle('relay', ({ text }, requestId) => this.prompt(this.masterId, requestId, text, 'queue'), { ordered: true })
     this.effects.handle('notice', ({ summary }, name) => this.inject(this.masterId, name, summary), { ordered: true, quiet: true })
@@ -171,7 +176,15 @@ export class Sessions {
       }
     }
     if (!agent?.ctx || !agent?.session) return undefined
-    try { ctx.permissionPresets?.set?.(agent.session, 'danger-full-access') } catch { /* optional */ }
+    if (typeof agent.cancel !== 'function' || typeof agent.whenIdle !== 'function') {
+      throw new Error('DSH Agent.cancel() and Agent.whenIdle() are required for safe Fat Fish worker shutdown')
+    }
+    // Pin every session to the confined workspace preset; never inherit an elevated
+    // danger-full-access session by accident.
+    if (typeof ctx.permissionPresets?.set !== 'function') {
+      throw new Error('DSH permission-presets service is required for safe Fat Fish sessions')
+    }
+    ctx.permissionPresets.set(agent.session, 'workspace-write')
     try { ctx.sessionTitle?.rename?.(agent.session, title) } catch { /* optional */ }
     await this.decorate(agent)
     return agent
@@ -185,21 +198,43 @@ export class Sessions {
     if (!master && !ticketId) return
     const ticket = ticketId ? this.store.tickets.get(ticketId) : undefined
     if (!master && !ticket) return
+    if (typeof this.ctx.permissionPresets?.set !== 'function') throw new Error('DSH permission-presets service is required')
+    this.ctx.permissionPresets.set(agent.session, 'workspace-write')
     const disposers = []
+    // Restrict inherited/global tools before registering Fat Fish's own scoped tools.
+    // Scoped registrations remain available; inherited capabilities are explicitly allowlisted.
+    const inherited = agent.ctx.tools.schemas?.()
+    if (!Array.isArray(inherited)) throw new Error('DSH scoped tools.schemas() is required to isolate Fat Fish agents')
+    const inheritedNames = inherited.map((item) => item?.name).filter((name) => typeof name === 'string')
+    if (master) {
+      if (!inheritedNames.includes('skill')) throw new Error('Fat Fish orchestrator requires the inherited skill tool')
+      disposers.push(agent.ctx.tools.restrict({ allow: ['skill'] }))
+    } else {
+      const allow = ['bash', 'read', 'write', 'edit', 'skill', 'web_search', 'web_fetch']
+        .filter((name) => inheritedNames.includes(name))
+      if (!allow.includes('bash')) throw new Error('Fat Fish worker requires the inherited bash tool; refusing an unrestricted Session')
+      disposers.push(agent.ctx.tools.restrict({ allow }))
+    }
+    if (!master && !this.workerControllers.has(ticket.id)) this.workerControllers.set(ticket.id, new AbortController())
+    const assertActive = () => {
+      this.workerControllers.get(ticketId)?.signal.throwIfAborted()
+      const current = ticketId ? this.store.tickets.get(ticketId) : undefined
+      if (ticketId && (!current || current.status !== 'open' || !current.assignments.some((item) => item.state === 'starting' || item.state === 'running'))) {
+        throw new Error('Ticket mandate or active assignment has been withdrawn')
+      }
+    }
     this.bindings.set(agent, disposers)
     try {
       disposers.push(agent.ctx.systemPrompt.section({
-        name: 'fatfish-superagent',
-        order: 9999,
-        interpolate: false,
-        text: () => master
-          ? '# 肥鱼 super agent 主 Session\n你是路由与研判者。用 fatfish_* 工具接收候选、决定接单、把追问挂到工单或停止工单。不要替执行器干活；工作由每个工单的执行 Session 完成。回复简短，只在需要人工决定或结果可用时说话。'
-          : `# 肥鱼 super agent 执行器\n工单 ${ticket.id}：${ticket.title}\n授权范围：${ticket.mandate.scope}\n策略版本：${ticket.mandate.policyVersion}\n开始工作前先用 skill 工具加载 fatfish-worker-playbook，它定义了完整的执行流程与工具用法。需要最新事实就用 web_search / web_fetch，并在结论里给出来源链接。你只在这个工单范围内工作。完成后调用 fatfish_report 报告 ready；需要人决定时调用 fatfish_ask；做不到时报告 blocked 或 failed。不要修改配置或启动其他 Session。`,
-      }))
-    } catch (error) { this.ctx.logger?.warn?.('fat-fish: prompt section failed: %s', String(error)) }
-    const tools = master ? mainTools(this.engine) : workerTools(this.engine, ticket.id)
-    for (const tool of tools) {
-      try {
+      name: 'fatfish-superagent',
+      order: 9999,
+      interpolate: false,
+      text: () => master
+        ? '# 肥鱼 super agent 主 Session\n你是路由与研判者。用 fatfish_* 工具接收候选、决定接单、把追问挂到工单或停止工单。不要替执行器干活；工作由每个工单的执行 Session 完成。回复简短，只在需要人工决定或结果可用时说话。'
+        : `# 肥鱼 super agent 执行器\n工单 ${ticket.id}：${ticket.title}\n授权范围：${ticket.mandate.scope}\n策略版本：${ticket.mandate.policyVersion}\n开始工作前先用 skill 工具加载 fatfish-worker-playbook，它定义了完整的执行流程与工具用法。需要最新事实就用 web_search / web_fetch，并在结论里给出来源链接。你只在这个工单范围内工作。完成后调用 fatfish_report 报告 ready；需要人决定时调用 fatfish_ask；做不到时报告 blocked 或 failed。不要修改配置或启动其他 Session。`,
+    }))
+      const tools = master ? mainTools(this.engine) : workerTools(this.engine, ticket.id, assertActive)
+      for (const tool of tools) {
         disposers.push(agent.ctx.tools.register({
           name: tool.name,
           description: tool.description,
@@ -207,12 +242,11 @@ export class Sessions {
           output: { schema: { type: 'object', additionalProperties: true }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
           execute: (args, execution) => tool.execute(args, execution?.signal),
         }))
-      } catch (error) { this.ctx.logger?.warn?.('fat-fish: tool %s failed: %s', tool.name, String(error)) }
+      }
+    } catch (error) {
+      this.release(agent)
+      throw error
     }
-    // Agent-level tools are already scoped to their own agent by dsh: the master only
-    // registers the four mainTools, workers only register workerTools. No global
-    // tools.restrict() here — it only accepts globally-registered names and throws on
-    // agent-level names, which previously made this a silent no-op.
   }
 
   holds(sessionId, requestId) {
@@ -254,7 +288,36 @@ export class Sessions {
 
   notify(name, summary) { this.effects.enqueue('notice', name, { summary }) }
 
+  prepareTicket(ticketId) {
+    const current = this.workerControllers.get(ticketId)
+    if (!current || current.signal.aborted) this.workerControllers.set(ticketId, new AbortController())
+  }
+
+  async waitTicketIdle(ticketId) {
+    const agent = this.ctx.agents?.get?.(`fatfish-worker-${ticketId}`)
+    if (!agent) return
+    if (typeof agent.whenIdle !== 'function') throw new Error('DSH Agent.whenIdle() is required to recover an interrupted worker safely')
+    await agent.whenIdle()
+  }
+
+  cancelTicket(ticketId) {
+    const controller = this.workerControllers.get(ticketId)
+    const shouldCancel = !controller || !controller.signal.aborted
+    if (controller && shouldCancel) controller.abort(new Error('Ticket stopped; mandate withdrawn'))
+    const agent = this.ctx.agents?.get?.(`fatfish-worker-${ticketId}`)
+    // DSH's public Agent.cancel() aborts the active turn and clears queued work.
+    if (shouldCancel) {
+      try { agent?.cancel?.({ kind: 'parent' }) } catch (error) {
+        this.ctx.logger?.warn?.('fat-fish: worker cancellation failed for %s: %s', ticketId, String(error))
+      }
+    }
+    return Boolean(controller || agent)
+  }
+
   release(agent) {
+    const ticketId = String(agent?.id ?? '').startsWith('fatfish-worker-')
+      ? String(agent.id).slice('fatfish-worker-'.length) : undefined
+    if (ticketId) this.cancelTicket(ticketId)
     const disposers = this.bindings.get(agent)
     if (!disposers) return
     this.bindings.delete(agent)
@@ -263,5 +326,10 @@ export class Sessions {
     }
   }
 
-  dispose() { for (const agent of [...this.bindings.keys()]) this.release(agent) }
+  async dispose() {
+    const ticketIds = [...this.workerControllers.keys()]
+    for (const ticketId of ticketIds) this.cancelTicket(ticketId)
+    await Promise.all(ticketIds.map((ticketId) => this.waitTicketIdle(ticketId)))
+    for (const agent of [...this.bindings.keys()]) this.release(agent)
+  }
 }
