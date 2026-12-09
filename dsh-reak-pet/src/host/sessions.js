@@ -85,7 +85,7 @@ function mainTools(engine) {
   ]
 }
 
-function workerTools(engine, ticketId) {
+function workerTools(engine, ticketId, assertActive = () => {}) {
   const ticket = () => engine.store.tickets.get(ticketId)
   return [
     {
@@ -97,6 +97,7 @@ function workerTools(engine, ticketId) {
         question: str('One concrete question for a person, only when their decision is needed.', 2000),
       }, ['state', 'summary']),
       execute: async (args) => {
+        assertActive()
         const current = ticket()
         if (!current) throw new Error('Ticket ended')
         engine.inputsRead(ticketId, current.inputs.filter((input) => !input.read).map((input) => input.id))
@@ -111,13 +112,14 @@ function workerTools(engine, ticketId) {
       name: 'fatfish_ask',
       description: 'Ask one concrete question and pause this ticket until a person answers.',
       schema: object({ question: str('The single question to ask.', 2000) }, ['question']),
-      execute: async (args) => engine.view(engine.report(ticketId, { state: 'progress', summary: '等你回复', question: args.question })),
+      execute: async (args) => { assertActive(); return engine.view(engine.report(ticketId, { state: 'progress', summary: '等你回复', question: args.question })) },
     },
     {
       name: 'fatfish_ticket_context',
       description: 'Read this ticket’s mandate, origin and undelivered context.',
       schema: object({}),
       execute: async () => {
+        assertActive()
         const current = ticket()
         if (!current) throw new Error('Ticket ended')
         return {
@@ -141,6 +143,7 @@ export class Sessions {
     this.masterId = masterId
     this.lifetime = lifetime
     this.bindings = new Map()
+    this.workerControllers = new Map()
   }
 
   install() {
@@ -171,7 +174,8 @@ export class Sessions {
       }
     }
     if (!agent?.ctx || !agent?.session) return undefined
-    try { ctx.permissionPresets?.set?.(agent.session, 'danger-full-access') } catch { /* optional */ }
+    // Never elevate per-ticket workers to danger-full-access. They inherit the host's
+    // configured baseline; task tools below additionally enforce the live ticket mandate.
     try { ctx.sessionTitle?.rename?.(agent.session, title) } catch { /* optional */ }
     await this.decorate(agent)
     return agent
@@ -186,6 +190,13 @@ export class Sessions {
     const ticket = ticketId ? this.store.tickets.get(ticketId) : undefined
     if (!master && !ticket) return
     const disposers = []
+    const controller = master ? undefined : new AbortController()
+    if (controller) this.workerControllers.set(ticket.id, controller)
+    const assertActive = () => {
+      controller?.signal.throwIfAborted()
+      const current = ticketId ? this.store.tickets.get(ticketId) : undefined
+      if (ticketId && (!current || current.status !== 'open')) throw new Error('Ticket mandate has been withdrawn')
+    }
     this.bindings.set(agent, disposers)
     try {
       disposers.push(agent.ctx.systemPrompt.section({
@@ -197,7 +208,7 @@ export class Sessions {
           : `# 肥鱼 super agent 执行器\n工单 ${ticket.id}：${ticket.title}\n授权范围：${ticket.mandate.scope}\n策略版本：${ticket.mandate.policyVersion}\n开始工作前先用 skill 工具加载 fatfish-worker-playbook，它定义了完整的执行流程与工具用法。需要最新事实就用 web_search / web_fetch，并在结论里给出来源链接。你只在这个工单范围内工作。完成后调用 fatfish_report 报告 ready；需要人决定时调用 fatfish_ask；做不到时报告 blocked 或 failed。不要修改配置或启动其他 Session。`,
       }))
     } catch (error) { this.ctx.logger?.warn?.('fat-fish: prompt section failed: %s', String(error)) }
-    const tools = master ? mainTools(this.engine) : workerTools(this.engine, ticket.id)
+    const tools = master ? mainTools(this.engine) : workerTools(this.engine, ticket.id, assertActive)
     for (const tool of tools) {
       try {
         disposers.push(agent.ctx.tools.register({
@@ -254,7 +265,18 @@ export class Sessions {
 
   notify(name, summary) { this.effects.enqueue('notice', name, { summary }) }
 
+  cancelTicket(ticketId) {
+    const controller = this.workerControllers.get(ticketId)
+    if (!controller) return false
+    controller.abort(new Error('Ticket stopped; mandate withdrawn'))
+    this.workerControllers.delete(ticketId)
+    return true
+  }
+
   release(agent) {
+    const ticketId = String(agent?.id ?? '').startsWith('fatfish-worker-')
+      ? String(agent.id).slice('fatfish-worker-'.length) : undefined
+    if (ticketId) this.cancelTicket(ticketId)
     const disposers = this.bindings.get(agent)
     if (!disposers) return
     this.bindings.delete(agent)
@@ -263,5 +285,9 @@ export class Sessions {
     }
   }
 
-  dispose() { for (const agent of [...this.bindings.keys()]) this.release(agent) }
+  dispose() {
+    for (const controller of this.workerControllers.values()) controller.abort(new Error('Plugin shutting down'))
+    this.workerControllers.clear()
+    for (const agent of [...this.bindings.keys()]) this.release(agent)
+  }
 }
