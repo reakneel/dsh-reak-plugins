@@ -215,7 +215,9 @@ export class Sessions {
     const assertActive = () => {
       this.workerControllers.get(ticketId)?.signal.throwIfAborted()
       const current = ticketId ? this.store.tickets.get(ticketId) : undefined
-      if (ticketId && (!current || current.status !== 'open')) throw new Error('Ticket mandate has been withdrawn')
+      if (ticketId && (!current || current.status !== 'open' || !current.assignments.some((item) => item.state === 'starting' || item.state === 'running'))) {
+        throw new Error('Ticket mandate or active assignment has been withdrawn')
+      }
     }
     this.bindings.set(agent, disposers)
     try {
@@ -285,6 +287,11 @@ export class Sessions {
   prepareTicket(ticketId) {
     const current = this.workerControllers.get(ticketId)
     if (!current || current.signal.aborted) this.workerControllers.set(ticketId, new AbortController())
+  }
+
+  async waitTicketIdle(ticketId) {
+    const agent = this.ctx.agents?.get?.(`fatfish-worker-${ticketId}`)
+    if (typeof agent?.whenIdle === 'function') await agent.whenIdle()
   }
 
   cancelTicket(ticketId) {
