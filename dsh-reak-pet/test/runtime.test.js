@@ -7,9 +7,13 @@ import { Runtime } from '../src/host/runtime.js'
 
 function stubAgent(id) {
   const messages = []
+  const restrictions = []
   return {
     id,
     messages,
+    restrictions,
+    cancelCalls: 0,
+    cancel() { this.cancelCalls += 1 },
     session: { id },
     followup(message) { messages.push(message) },
     steer(message) { messages.push(message) },
@@ -17,7 +21,7 @@ function stubAgent(id) {
     ctx: {
       tools: {
         register() { return () => {} },
-        restrict() { return () => {} },
+        restrict(filter) { restrictions.push(filter); return () => {} },
         schemas() { return ['bash', 'read', 'write', 'edit', 'skill', 'web_search', 'web_fetch'].map((name) => ({ name })) },
       },
       systemPrompt: { section() { return () => {} } },
@@ -29,6 +33,7 @@ function stubAgent(id) {
 function stubCtx() {
   const registry = new Map()
   const routes = []
+  const presets = []
   const agents = {
     get: (id) => registry.get(String(id)),
     async create({ sessionId }) {
@@ -41,6 +46,7 @@ function stubCtx() {
     agents,
     routes,
     registry,
+    presets,
     logger: { info() {}, warn() {}, error() {} },
     webServer: {
       host: '127.0.0.1',
@@ -49,7 +55,7 @@ function stubCtx() {
     },
     sessions: { async flush() { return true } },
     sessionTitle: { rename() {} },
-    permissionPresets: { set() {} },
+    permissionPresets: { set(_session, preset) { presets.push(preset) } },
     effect() {},
     on() {},
   }
@@ -94,6 +100,12 @@ test('host runtime creates a mandated ticket through the management API', async 
     const worker = [...ctx.registry.values()].find((agent) => agent.id.startsWith('fatfish-worker-'))
     assert.ok(worker, 'a worker Session was created')
     assert.ok(worker.messages.length >= 1, 'the task was delivered to the worker')
+    assert.deepEqual(worker.restrictions[0], { allow: ['bash', 'read', 'write', 'edit', 'skill', 'web_search', 'web_fetch'] })
+    assert.ok(ctx.presets.every((preset) => preset === 'workspace-write'), 'all sessions use the confined workspace preset')
+    const stop = requestVisitor('POST', `/fat-fish/api/tickets/${created.value.ticketId}/stop`, {})
+    await route.handler(stop.req, stop.res)
+    assert.equal(stop.answer().status, 200)
+    assert.equal(worker.cancelCalls, 1, 'stopping a ticket cancels the active DSH turn')
   } finally {
     await runtime.stop()
     rmSync(dir, { recursive: true, force: true })
