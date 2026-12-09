@@ -107,11 +107,11 @@ export class Engine {
         return { triggerId: trigger.id, ticketId: undefined, duplicate: false, ignored: true }
       }
       const strength = trigger.kind === 'request' ? 'explicit' : 'inferred'
-      if (strength === 'explicit' && policy.acceptMode !== 'off') {
+      if (strength === 'explicit' && policy.acceptMode === 'auto') {
         const decision = this.accept(trigger, threadKey, policy, strength)
         return { triggerId: trigger.id, ticketId: decision.ticketId, duplicate: false }
       }
-      if (strength === 'inferred' && policy.acceptMode !== 'off') {
+      if (policy.acceptMode === 'observe' || (strength === 'inferred' && policy.acceptMode === 'auto')) {
         this.effects.enqueue('assessment', trigger.id, { triggerId: trigger.id, thread: threadKey })
         return { triggerId: trigger.id, ticketId: undefined, duplicate: false, assessing: true }
       }
@@ -299,16 +299,53 @@ export class Engine {
 
   // Executor facts --------------------------------------------------------
 
+  /** Atomically reserve a worker slot before any asynchronous session creation. */
+  reserveAssignment(ticketId, assignmentId) {
+    return this.store.atomic(() => {
+      const ticket = this.store.tickets.get(ticketId)
+      if (!open(ticket)) return false
+      const assignment = ticket.assignments.find((item) => item.id === assignmentId)
+      if (!assignment || assignment.state !== 'pending') return false
+      const policy = this.policy()
+      if (policy.paused || !policy.sources[ticket.source]?.enabled) return false
+      const active = this.store.tickets.open().reduce((count, item) => count + item.assignments.filter((a) => a.state === 'starting' || a.state === 'running').length, 0)
+      if (active >= policy.maxWorkers) return false
+      assignment.state = 'starting'
+      assignment.reservedAt = now()
+      ticket.updatedAt = now()
+      this.store.tickets.save(ticket)
+      return true
+    })
+  }
+
   assignmentStarted(ticketId, assignmentId) {
     return this.store.atomic(() => {
       const ticket = this.store.tickets.get(ticketId)
-      if (!open(ticket)) return
+      if (!open(ticket)) return false
       const assignment = ticket.assignments.find((item) => item.id === assignmentId)
-      if (!assignment || assignment.state !== 'pending') return
+      if (!assignment || !['pending', 'starting'].includes(assignment.state)) return false
       assignment.state = 'running'
       assignment.startedAt = now()
       ticket.updatedAt = now()
       this.store.tickets.save(ticket)
+      return true
+    })
+  }
+
+  assignmentFailed(ticketId, assignmentId, error) {
+    return this.store.atomic(() => {
+      const ticket = this.store.tickets.get(ticketId)
+      if (!open(ticket)) return false
+      const assignment = ticket.assignments.find((item) => item.id === assignmentId)
+      if (!assignment || !['pending', 'starting', 'running'].includes(assignment.state)) return false
+      assignment.state = 'ended'
+      assignment.endedAt = now()
+      assignment.error = String(error ?? 'Worker 启动失败').slice(0, 1000)
+      ticket.latestReport = { state: 'failed', summary: `Worker 启动失败：${assignment.error}`, at: assignment.endedAt }
+      ticket.updatedAt = assignment.endedAt
+      this.store.tickets.save(ticket)
+      this.emit({ type: 'assignment.failed', ticketId, assignmentId, error: assignment.error })
+      return true
     })
   }
 
@@ -390,12 +427,16 @@ export class Engine {
         triggerId: report.questionForTriggerId,
       } : state === 'progress' ? ticket.attention : null
       ticket.updatedAt = entry.at
+      if (['failed', 'blocked'].includes(state)) {
+        const active = ticket.assignments.find((item) => item.state === 'running' || item.state === 'starting')
+        if (active) { active.state = 'ended'; active.endedAt = entry.at }
+      }
       if (state === 'ready' || state === 'dropped') {
         ticket.status = 'ended'
         ticket.endedAt = entry.at
         ticket.endedBy = 'worker'
         ticket.outcome = state
-        for (const assignment of ticket.assignments) if (assignment.state !== 'ended') assignment.state = 'ended'
+        for (const assignment of ticket.assignments) if (assignment.state !== 'ended') { assignment.state = 'ended'; assignment.endedAt = entry.at }
       }
       this.store.tickets.save(ticket)
       if (state !== 'progress') {
