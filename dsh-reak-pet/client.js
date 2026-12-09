@@ -587,7 +587,11 @@ window.__ModuleLoader__.load({
 
       const spoken = useMemo(() => {
         const candidates = tickets.filter((ticket) => ticket.summary || ticket.attention);
-        const newest = candidates[candidates.length - 1];
+        const newest = candidates.reduce((latest, item) => {
+          const at = Date.parse(item.updatedAt || item.createdAt || '') || 0;
+          const latestAt = Date.parse(latest?.updatedAt || latest?.createdAt || '') || 0;
+          return !latest || at > latestAt ? item : latest;
+        }, null);
         if (!newest) return null;
         return {
           key: newest.id + ':' + newest.updatedAt,
