@@ -111,3 +111,28 @@ test('host runtime creates a mandated ticket through the management API', async 
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+
+test('handoff retries are idempotent and retain bot provenance', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fatfish-handoff-'))
+  const ctx = stubCtx()
+  const runtime = new Runtime(ctx, { stateDir: join(dir, 'state') })
+  try {
+    await runtime.ready
+    const route = ctx.routes[0]
+    const payload = { text: '巡检发现直播间异常', source: 'handoff' }
+    const first = requestVisitor('POST', '/fat-fish/api/tickets', payload)
+    const second = requestVisitor('POST', '/fat-fish/api/tickets', payload)
+    await route.handler(first.req, first.res)
+    await route.handler(second.req, second.res)
+    const a = first.answer().value
+    const b = second.answer().value
+    assert.equal(a.duplicate, false)
+    assert.equal(b.duplicate, true)
+    assert.equal(a.ticketId, b.ticketId)
+    assert.equal(runtime.store.tickets.get(a.ticketId).origin.actor.kind, 'bot')
+  } finally {
+    await runtime.stop()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
