@@ -15,7 +15,11 @@ function stubAgent(id) {
     steer(message) { messages.push(message) },
     inject(message) { messages.push(message) },
     ctx: {
-      tools: { register() { return () => {} }, restrict() { return () => {} } },
+      tools: {
+        register() { return () => {} },
+        restrict() { return () => {} },
+        schemas() { return ['bash', 'read', 'write', 'edit', 'skill', 'web_search', 'web_fetch'].map((name) => ({ name })) },
+      },
       systemPrompt: { section() { return () => {} } },
     },
   }
