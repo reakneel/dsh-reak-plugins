@@ -75,7 +75,7 @@ B站巡检等插件可通过 `window.__DSH_FISH__.ask(text, source)` 移交任�
 ## 验证
 
 ```bash
-npm test                    # 领域逻辑 + host 运行时（9 项）
+npm test                    # 领域逻辑 + host 运行时（10 项）
 python scripts/verify_plugin.py .    # 结构校验（需 cordis-plugin-generator skill）
 python scripts/audit_plugin.py .     # 授权面与行为审计
 ```
