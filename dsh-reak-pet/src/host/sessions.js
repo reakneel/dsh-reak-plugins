@@ -200,9 +200,8 @@ export class Sessions {
     if (!Array.isArray(inherited)) throw new Error('DSH scoped tools.schemas() is required to isolate Fat Fish agents')
     const inheritedNames = inherited.map((item) => item?.name).filter((name) => typeof name === 'string')
     if (master) {
-      const allow = inheritedNames.includes('skill') ? ['skill'] : []
-      if (allow.length) disposers.push(agent.ctx.tools.restrict({ allow }))
-      else if (inheritedNames.length) disposers.push(agent.ctx.tools.restrict({ deny: inheritedNames }))
+      if (!inheritedNames.includes('skill')) throw new Error('Fat Fish orchestrator requires the inherited skill tool')
+      disposers.push(agent.ctx.tools.restrict({ allow: ['skill'] }))
     } else {
       const allow = ['bash', 'read', 'write', 'edit', 'skill', 'web_search', 'web_fetch']
         .filter((name) => inheritedNames.includes(name))
