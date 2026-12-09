@@ -4,7 +4,7 @@ import { Runtime } from './runtime.js'
 /** `config.stateDir` from cordis.patch.yml selects the SQLite/work directory; empty means the DSH_HOME default. */
 export const name = 'fat-fish-pet'
 /** Only services the real dsh runtime provides. `agents` is the agent+session registry; `skills` mounts the built-in worker playbook. */
-export const inject = ['agents', 'sessions', 'permissionPresets', 'sessionTitle', 'webServer', 'skills']
+export const inject = ['agentLoop', 'agents', 'sessions', 'permissionPresets', 'sessionTitle', 'webServer', 'skills']
 
 export async function apply(ctx, config) {
   const runtime = new Runtime(ctx, config)
