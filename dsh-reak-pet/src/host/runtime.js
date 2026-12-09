@@ -92,8 +92,9 @@ export class Runtime {
     return this.stopping ??= (async () => {
       this.controller.abort()
       this.configured = false
-      await this.effects.drain()
+      // Cancel active Agent turns before waiting for durable side effects to drain.
       this.sessions.dispose()
+      await this.effects.drain()
       for (const dispose of this.disposers.reverse()) {
         try { dispose() } catch { /* nothing to dispose */ }
       }
