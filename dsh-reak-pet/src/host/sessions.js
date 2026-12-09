@@ -174,8 +174,12 @@ export class Sessions {
       }
     }
     if (!agent?.ctx || !agent?.session) return undefined
-    // Never elevate per-ticket workers to danger-full-access. They inherit the host's
-    // configured baseline; task tools below additionally enforce the live ticket mandate.
+    // Pin every session to the confined workspace preset; never inherit an elevated
+    // danger-full-access session by accident.
+    if (typeof ctx.permissionPresets?.set !== 'function') {
+      throw new Error('DSH permission-presets service is required for safe Fat Fish sessions')
+    }
+    ctx.permissionPresets.set(agent.session, 'workspace-write')
     try { ctx.sessionTitle?.rename?.(agent.session, title) } catch { /* optional */ }
     await this.decorate(agent)
     return agent
@@ -190,6 +194,21 @@ export class Sessions {
     const ticket = ticketId ? this.store.tickets.get(ticketId) : undefined
     if (!master && !ticket) return
     const disposers = []
+    // Restrict inherited/global tools before registering Fat Fish's own scoped tools.
+    // Scoped registrations remain available; inherited capabilities are explicitly allowlisted.
+    const inherited = agent.ctx.tools.schemas?.()
+    if (!Array.isArray(inherited)) throw new Error('DSH scoped tools.schemas() is required to isolate Fat Fish agents')
+    const inheritedNames = inherited.map((item) => item?.name).filter((name) => typeof name === 'string')
+    if (master) {
+      const allow = inheritedNames.includes('skill') ? ['skill'] : []
+      if (allow.length) disposers.push(agent.ctx.tools.restrict({ allow }))
+      else if (inheritedNames.length) disposers.push(agent.ctx.tools.restrict({ deny: inheritedNames }))
+    } else {
+      const allow = ['bash', 'read', 'write', 'edit', 'skill', 'web_search', 'web_fetch']
+        .filter((name) => inheritedNames.includes(name))
+      if (!allow.includes('bash')) throw new Error('Fat Fish worker requires the inherited bash tool; refusing an unrestricted Session')
+      disposers.push(agent.ctx.tools.restrict({ allow }))
+    }
     const controller = master ? undefined : new AbortController()
     if (controller) this.workerControllers.set(ticket.id, controller)
     const assertActive = () => {
