@@ -21,7 +21,7 @@
 - Worker 报告 `waiting`、`blocked`、`failed` 或提出人工问题时会释放并结束当前 Assignment；人工回复会创建新 Assignment。失败/受阻可重试；并发槽位在 SQLite 事务中先预留再启动，避免并发超限。宿主重启时会取消并等待旧 Worker，随后将结果不确定的 Assignment 标记为可重试失败。
 - `observe` 只进入主控研判队列，不直接接单；`auto` 才会自动接收明确请求。HTTP 未传 `idempotencyKey` 时使用稳定请求指纹；若要再次提交完全相同的任务文本，请传入新的 `idempotencyKey`。巡检移交按 bot 来源记录。
 
-**宿主要求：**需要可用的 `ctx.permissionPresets`、agent-scoped `ctx.tools.schemas/restrict`、`workspace-write` sandbox 和 DSH Agent `cancel()` API。关键安全能力缺失时插件会 fail closed，不会回退到全权限 Worker。首次写入可能触发 DSH 审批，请在宿主界面完成确认。
+**宿主要求：**需要可用的 `ctx.permissionPresets`、agent-scoped `ctx.tools.schemas/restrict`、`workspace-write` sandbox 和 DSH Agent `cancel()` / `whenIdle()` API。关键安全能力缺失时插件会 fail closed，不会回退到全权限 Worker。首次写入可能触发 DSH 审批，请在宿主界面完成确认。
 
 ## 安装
 
