@@ -22,7 +22,7 @@ export class Executor {
   }
 
   activeCount() {
-    return this.store.tickets.open().filter((ticket) => ticket.assignments.some((a) => a.state === 'running')).length
+    return this.store.tickets.open().reduce((count, ticket) => count + ticket.assignments.filter((a) => a.state === 'starting' || a.state === 'running').length, 0)
   }
 
   async launch(ticketId, assignmentId) {
@@ -32,11 +32,18 @@ export class Executor {
     if (!assignment || assignment.state !== 'pending') return
     const policy = this.store.policy()
     if (policy.paused || !policy.sources[ticket.source]?.enabled) throw new Later('processing is paused')
-    if (this.activeCount() >= policy.maxWorkers) throw new Later('all worker slots are busy')
+    if (!this.engine.reserveAssignment(ticketId, assignmentId)) throw new Later('all worker slots are busy or ticket is no longer launchable')
     const sessionId = workerSessionId(ticket.id)
-    await this.sessions.ensure(sessionId, this.cwd(ticket), `肥鱼工单 ${shortName(ticket.id)}`, 'worker')
-    this.engine.assignmentStarted(ticketId, assignmentId)
-    await this.deliver(ticketId)
+    try {
+      const agent = await this.sessions.ensure(sessionId, this.cwd(ticket), `肥鱼工单 ${shortName(ticket.id)}`, 'worker')
+      if (!agent) throw new Error('DSH worker Session could not be created')
+      // A stop may have happened while ensure() was awaiting the host.
+      if (!this.engine.assignmentStarted(ticketId, assignmentId)) return
+      await this.deliver(ticketId)
+    } catch (error) {
+      this.engine.assignmentFailed(ticketId, assignmentId, error)
+      throw error
+    }
   }
 
   async deliver(ticketId) {
