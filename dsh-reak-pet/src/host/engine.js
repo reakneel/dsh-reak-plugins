@@ -278,6 +278,7 @@ export class Engine {
       const assignment = newAssignment(ticket)
       ticket.assignments.push(assignment)
       ticket.latestReport = null
+      ticket.attention = null
       ticket.deliveryError = null
       ticket.updatedAt = now()
       this.store.tickets.save(ticket)
