@@ -149,7 +149,9 @@ export class Sessions {
   install() {
     // register() binds its disposer to the ctx lifecycle internally; no manual cleanup needed.
     try { this.ctx.skills?.register?.(WORKER_PLAYBOOK) } catch (error) { this.ctx.logger?.warn?.('fat-fish: skill register failed: %s', String(error)) }
-    this.ctx.on('agent/created', ({ agent }) => { void this.decorate(agent) })
+    this.ctx.on('agent/created', ({ agent }) => {
+      void this.decorate(agent).catch((error) => this.ctx.logger?.warn?.('fat-fish: agent decoration failed: %s', String(error)))
+    })
     this.ctx.on('agent/disposed', ({ agent }) => { this.release(agent) })
     this.effects.handle('relay', ({ text }, requestId) => this.prompt(this.masterId, requestId, text, 'queue'), { ordered: true })
     this.effects.handle('notice', ({ summary }, name) => this.inject(this.masterId, name, summary), { ordered: true, quiet: true })
@@ -215,19 +217,17 @@ export class Sessions {
       if (ticketId && (!current || current.status !== 'open')) throw new Error('Ticket mandate has been withdrawn')
     }
     this.bindings.set(agent, disposers)
-    try {
-      disposers.push(agent.ctx.systemPrompt.section({
-        name: 'fatfish-superagent',
-        order: 9999,
-        interpolate: false,
-        text: () => master
-          ? '# 肥鱼 super agent 主 Session\n你是路由与研判者。用 fatfish_* 工具接收候选、决定接单、把追问挂到工单或停止工单。不要替执行器干活；工作由每个工单的执行 Session 完成。回复简短，只在需要人工决定或结果可用时说话。'
-          : `# 肥鱼 super agent 执行器\n工单 ${ticket.id}：${ticket.title}\n授权范围：${ticket.mandate.scope}\n策略版本：${ticket.mandate.policyVersion}\n开始工作前先用 skill 工具加载 fatfish-worker-playbook，它定义了完整的执行流程与工具用法。需要最新事实就用 web_search / web_fetch，并在结论里给出来源链接。你只在这个工单范围内工作。完成后调用 fatfish_report 报告 ready；需要人决定时调用 fatfish_ask；做不到时报告 blocked 或 failed。不要修改配置或启动其他 Session。`,
-      }))
-    } catch (error) { this.ctx.logger?.warn?.('fat-fish: prompt section failed: %s', String(error)) }
+    disposers.push(agent.ctx.systemPrompt.section({
+      name: 'fatfish-superagent',
+      order: 9999,
+      interpolate: false,
+      text: () => master
+        ? '# 肥鱼 super agent 主 Session\\n你是路由与研判者。用 fatfish_* 工具接收候选、决定接单、把追问挂到工单或停止工单。不要替执行器干活；工作由每个工单的执行 Session 完成。回复简短，只在需要人工决定或结果可用时说话。'
+        : `# 肥鱼 super agent 执行器\\n工单 ${ticket.id}：${ticket.title}\\n授权范围：${ticket.mandate.scope}\\n策略版本：${ticket.mandate.policyVersion}\\n开始工作前先用 skill 工具加载 fatfish-worker-playbook，它定义了完整的执行流程与工具用法。需要最新事实就用 web_search / web_fetch，并在结论里给出来源链接。你只在这个工单范围内工作。完成后调用 fatfish_report 报告 ready；需要人决定时调用 fatfish_ask；做不到时报告 blocked 或 failed。不要修改配置或启动其他 Session。`,
+    }))
     const tools = master ? mainTools(this.engine) : workerTools(this.engine, ticket.id, assertActive)
-    for (const tool of tools) {
-      try {
+    try {
+      for (const tool of tools) {
         disposers.push(agent.ctx.tools.register({
           name: tool.name,
           description: tool.description,
@@ -235,12 +235,11 @@ export class Sessions {
           output: { schema: { type: 'object', additionalProperties: true }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
           execute: (args, execution) => tool.execute(args, execution?.signal),
         }))
-      } catch (error) { this.ctx.logger?.warn?.('fat-fish: tool %s failed: %s', tool.name, String(error)) }
+      }
+    } catch (error) {
+      this.release(agent)
+      throw error
     }
-    // Agent-level tools are already scoped to their own agent by dsh: the master only
-    // registers the four mainTools, workers only register workerTools. No global
-    // tools.restrict() here — it only accepts globally-registered names and throws on
-    // agent-level names, which previously made this a silent no-op.
   }
 
   holds(sessionId, requestId) {
