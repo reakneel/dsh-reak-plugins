@@ -34,6 +34,7 @@ export class Executor {
     if (policy.paused || !policy.sources[ticket.source]?.enabled) throw new Later('processing is paused')
     if (!this.engine.reserveAssignment(ticketId, assignmentId)) throw new Later('all worker slots are busy or ticket is no longer launchable')
     const sessionId = workerSessionId(ticket.id)
+    this.sessions.prepareTicket(ticket.id)
     try {
       const agent = await this.sessions.ensure(sessionId, this.cwd(ticket), `肥鱼工单 ${shortName(ticket.id)}`, 'worker')
       if (!agent) throw new Error('DSH worker Session could not be created')
