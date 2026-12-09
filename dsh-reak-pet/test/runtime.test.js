@@ -174,3 +174,17 @@ test('host restart converts uncertain running assignments into retryable failure
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+
+test('agent factory creation errors are surfaced instead of replaced by a generic startup error', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fatfish-agent-factory-'))
+  const ctx = stubCtx()
+  ctx.agents.create = async () => { throw new Error('No AgentFactory is registered') }
+  const runtime = new Runtime(ctx, { stateDir: join(dir, 'state') })
+  try {
+    await assert.rejects(runtime.ready, /No AgentFactory is registered/)
+  } finally {
+    await runtime.stop()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
