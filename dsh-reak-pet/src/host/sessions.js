@@ -198,6 +198,8 @@ export class Sessions {
     if (!master && !ticketId) return
     const ticket = ticketId ? this.store.tickets.get(ticketId) : undefined
     if (!master && !ticket) return
+    if (typeof this.ctx.permissionPresets?.set !== 'function') throw new Error('DSH permission-presets service is required')
+    this.ctx.permissionPresets.set(agent.session, 'workspace-write')
     const disposers = []
     // Restrict inherited/global tools before registering Fat Fish's own scoped tools.
     // Scoped registrations remain available; inherited capabilities are explicitly allowlisted.
