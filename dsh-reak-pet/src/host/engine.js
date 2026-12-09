@@ -446,7 +446,10 @@ export class Engine {
           summary: `工单 ${ticket.id} 报告 ${state}：${entry.summary}`,
         })
       }
-      this.emit({ type: 'ticket.reported', ticketId, state, summary: entry.summary })
+      this.emit({
+        type: 'ticket.reported', ticketId, state, summary: entry.summary,
+        cancelWorker: ['ready', 'dropped', 'waiting', 'failed', 'blocked'].includes(state) || Boolean(report.question),
+      })
       return ticket
     })
   }
