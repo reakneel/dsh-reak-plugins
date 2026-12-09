@@ -14,6 +14,7 @@ function stubAgent(id) {
     restrictions,
     cancelCalls: 0,
     cancel() { this.cancelCalls += 1 },
+    whenIdle() { return Promise.resolve() },
     session: { id },
     followup(message) { messages.push(message) },
     steer(message) { messages.push(message) },
