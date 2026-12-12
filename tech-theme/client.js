@@ -1,357 +1,255 @@
 /**
- * @local/tech-theme — Browser half.
- *
- * Theme definitions are registered with DSH's ThemeRuntime. The host remains
- * responsible for rendering tokens and the native light/dark appearance mode.
- * This plugin owns a small theme catalogue and a settings page for choosing it.
+ * @local/tech-theme — DSH appearance plugin.
+ * Core: wallpaper, color palette and typography. No theme marketplace/platform.
  */
 window.__ModuleLoader__.load({
   id: '@local/tech-theme',
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const NS = 'tech-theme'
     const API = '/tech-theme/config'
-    const STORAGE_KEY = 'dsh.tech-theme.active'
-    const DEFAULT_THEME = 'deep-space-dark'
-
+    const KEY = 'dsh.tech-theme.appearance.v1'
+    const DEFAULT = {
+      palette: 'deep-space', scheme: 'dark',
+      wallpaper: '', wallpaperEnabled: false, fit: 'cover',
+      opacity: 0.72, blur: 0, scrim: 0.28,
+      font: 'system', customFont: '', size: 14, weight: 400, lineHeight: 1.5,
+    }
     const PALETTES = {
-      'deep-space': {
-        name: '深空蓝 / Deep Space',
-        description: '冷色科技感，适合长时间工作',
-        dark: {
-          background: '#0b0f17', surface: '#111827', surface2: '#1b2839',
-          accent: '#22d3ee', accent2: '#3b82f6', link: '#38bdf8',
-          text: '#e6edf7', muted: '#9aa8bd', border: '#64748b',
-        },
-        light: {
-          background: '#f3f6fb', surface: '#ffffff', surface2: '#eef2f8',
-          accent: '#0891b2', accent2: '#2563eb', link: '#0369a1',
-          text: '#0f1a2b', muted: '#46566e', border: '#94a3b8',
-        },
-      },
-      'cyber-neon': {
-        name: '赛博霓虹 / Cyber Neon',
-        description: '高对比霓虹色与深色背景',
-        dark: {
-          background: '#0a0512', surface: '#150a24', surface2: '#22103a',
-          accent: '#e879f9', accent2: '#22d3ee', link: '#67e8f9',
-          text: '#f5e9ff', muted: '#c4b5fd', border: '#7c3aed',
-        },
-        light: {
-          background: '#fbf7ff', surface: '#ffffff', surface2: '#f3e8ff',
-          accent: '#a21caf', accent2: '#0891b2', link: '#7c3aed',
-          text: '#2e1065', muted: '#6b21a8', border: '#c084fc',
-        },
-      },
-      'aurora-violet': {
-        name: '极光紫 / Aurora',
-        description: '柔和紫色与翡翠绿的平衡',
-        dark: {
-          background: '#0c0a1f', surface: '#151233', surface2: '#1e1a44',
-          accent: '#a78bfa', accent2: '#34d399', link: '#c4b5fd',
-          text: '#eceafb', muted: '#b4addf', border: '#6d28d9',
-        },
-        light: {
-          background: '#f7f6ff', surface: '#ffffff', surface2: '#ede9fe',
-          accent: '#7c3aed', accent2: '#059669', link: '#6d28d9',
-          text: '#1e1b4b', muted: '#5b4b88', border: '#a78bfa',
-        },
-      },
-      emerald: {
-        name: '翡翠绿 / Emerald',
-        description: '低刺激自然绿色系',
-        dark: {
-          background: '#04120d', surface: '#0a1f16', surface2: '#0f2c20',
-          accent: '#34d399', accent2: '#2dd4bf', link: '#5eead4',
-          text: '#e8f5ef', muted: '#86c8b0', border: '#10b981',
-        },
-        light: {
-          background: '#f2faf6', surface: '#ffffff', surface2: '#e6f4ec',
-          accent: '#059669', accent2: '#0d9488', link: '#047857',
-          text: '#052e1f', muted: '#28765a', border: '#34d399',
-        },
-      },
-      graphite: {
-        name: '石墨灰 / Graphite',
-        description: '克制的中性色与清晰层级',
-        dark: {
-          background: '#0a0a0b', surface: '#141416', surface2: '#1d1d20',
-          accent: '#e4e4e7', accent2: '#a1a1aa', link: '#d4d4d8',
-          text: '#f4f4f5', muted: '#a1a1aa', border: '#52525b',
-        },
-        light: {
-          background: '#fafafa', surface: '#ffffff', surface2: '#f4f4f5',
-          accent: '#18181b', accent2: '#52525b', link: '#27272a',
-          text: '#18181b', muted: '#52525b', border: '#a1a1aa',
-        },
-      },
-      'sunset-pink': {
-        name: '日落粉 / Sunset',
-        description: '温暖粉橙色调',
-        dark: {
-          background: '#160710', surface: '#251018', surface2: '#341620',
-          accent: '#f472b6', accent2: '#fb923c', link: '#f9a8d4',
-          text: '#fdeef5', muted: '#d69ab8', border: '#db2777',
-        },
-        light: {
-          background: '#fff5fa', surface: '#ffffff', surface2: '#fdeaf3',
-          accent: '#db2777', accent2: '#ea580c', link: '#be185d',
-          text: '#500724', muted: '#831843', border: '#f472b6',
-        },
-      },
+      'deep-space': { name: '深空蓝', dark: ['#0b0f17','#111827','#1b2839','#22d3ee','#3b82f6','#e6edf7','#9aa8bd','#64748b'], light: ['#f3f6fb','#ffffff','#eef2f8','#0891b2','#2563eb','#0f1a2b','#46566e','#94a3b8'] },
+      'cyber-neon': { name: '赛博霓虹', dark: ['#0a0512','#150a24','#22103a','#e879f9','#22d3ee','#f5e9ff','#c4b5fd','#7c3aed'], light: ['#fbf7ff','#ffffff','#f3e8ff','#a21caf','#0891b2','#2e1065','#6b21a8','#c084fc'] },
+      'aurora-violet': { name: '极光紫', dark: ['#0c0a1f','#151233','#1e1a44','#a78bfa','#34d399','#eceafb','#9a93d6','#6d28d9'], light: ['#f7f6ff','#ffffff','#ede9fe','#7c3aed','#059669','#1e1b4b','#4c1d95','#a78bfa'] },
+      emerald: { name: '翡翠绿', dark: ['#04120d','#0a1f16','#0f2c20','#34d399','#2dd4bf','#e8f5ef','#86c8b0','#10b981'], light: ['#f2faf6','#ffffff','#e6f4ec','#059669','#0d9488','#052e1f','#065f46','#34d399'] },
+      graphite: { name: '石墨灰', dark: ['#0a0a0b','#141416','#1d1d20','#e4e4e7','#a1a1aa','#f4f4f5','#a1a1aa','#52525b'], light: ['#fafafa','#ffffff','#f4f4f5','#18181b','#52525b','#18181b','#52525b','#a1a1aa'] },
+      'sunset-pink': { name: '日落粉', dark: ['#160710','#251018','#341620','#f472b6','#fb923c','#fdeef5','#d69ab8','#db2777'], light: ['#fff5fa','#ffffff','#fdeaf3','#db2777','#ea580c','#500724','#831843','#f472b6'] },
     }
-
-    function tokenSet(palette) {
-      const p = palette
-      const alpha = (hex, value) => {
-        const n = hex.replace('#', '')
-        const full = n.length === 3 ? n.split('').map((c) => c + c).join('') : n
-        const r = parseInt(full.slice(0, 2), 16)
-        const g = parseInt(full.slice(2, 4), 16)
-        const b = parseInt(full.slice(4, 6), 16)
-        return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + value + ')'
-      }
-      return {
-        '--dsw-alias-bg-base': p.background,
-        '--dsw-alias-bg-layer-1': p.surface,
-        '--dsw-alias-bg-layer-2': p.surface2,
-        '--dsw-alias-bg-layer-3': p.surface2,
-        '--dsw-alias-bg-overlay': p.surface,
-        '--dsw-alias-bg-module-platform': p.background,
-        '--dsw-alias-border-l1': alpha(p.border, 0.16),
-        '--dsw-alias-border-l2': alpha(p.border, 0.24),
-        '--dsw-alias-border-l3': alpha(p.border, 0.38),
-        '--dsw-alias-border-l4': alpha(p.border, 0.52),
-        '--dsw-alias-border-selected': p.accent,
-        '--dsw-alias-brand-primary': p.accent,
-        '--dsw-alias-brand-primary-new-colorprimary-new-color': p.accent,
-        '--dsw-alias-brand-text': p.accent,
-        '--dsw-alias-brand-primary-invert': p.background,
-        '--dsw-alias-button-primary-hover': p.accent2,
-        '--dsw-alias-button-contrast-fill': p.accent,
-        '--dsw-alias-button-info-fill': p.link,
-        '--dsw-alias-button-info-hover': p.accent2,
-        '--dsw-alias-label-primary': p.text,
-        '--dsw-alias-label-secondary': p.muted,
-        '--dsw-alias-label-tertiary': p.muted,
-        '--dsw-alias-label-on-color': p.background,
-        '--dsw-alias-link': p.link,
-        '--dsw-alias-icon-primary': p.text,
-        '--dsw-alias-icon-secondary': p.muted,
-        '--dsw-alias-control-fill': p.surface2,
-        '--dsw-alias-control-border': alpha(p.border, 0.5),
-        '--dsw-alias-state-success': '#22c55e',
-        '--dsw-alias-state-warning': '#f59e0b',
-        '--dsw-alias-state-error': '#ef4444',
-      }
+    const FONTS = {
+      system: 'inherit',
+      sans: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif',
+      serif: 'Georgia, "Songti SC", "Noto Serif SC", SimSun, serif',
+      mono: '"JetBrains Mono", "Cascadia Code", Consolas, monospace',
+      rounded: '"Nunito", "Quicksand", "PingFang SC", "Microsoft YaHei", sans-serif',
     }
-
-    const definitions = []
-    for (const [family, palette] of Object.entries(PALETTES)) {
-      definitions.push({
-        id: family + '-dark',
-        colorScheme: 'dark',
-        tokens: tokenSet(palette.dark),
-      })
-      definitions.push({
-        id: family + '-light',
-        colorScheme: 'light',
-        tokens: tokenSet(palette.light),
-      })
+    const validPalette = (id) => Object.prototype.hasOwnProperty.call(PALETTES, id)
+    function readConfig() {
+      try { return { ...DEFAULT, ...JSON.parse(localStorage.getItem(KEY) || '{}') } }
+      catch { return { ...DEFAULT } }
     }
-
-    function readLocalSelection() {
-      try {
-        const value = window.localStorage.getItem(STORAGE_KEY)
-        return typeof value === 'string' && definitions.some((item) => item.id === value)
-          ? value
-          : DEFAULT_THEME
-      } catch {
-        return DEFAULT_THEME
-      }
+    let config = readConfig()
+    let appCtx = null
+    let styleNode = null
+    let listeners = new Set()
+    let saveQueue = Promise.resolve()
+    function save(next) {
+      config = { ...config, ...next }
+      try { localStorage.setItem(KEY, JSON.stringify(config)) }
+      catch (error) { console.warn('[tech-theme] settings could not be stored (possibly quota):', error) }
+      applyAll()
+      listeners.forEach((fn) => fn(config))
+      saveQueue = saveQueue.then(() => persistPalette()).catch(() => {})
+      return saveQueue
     }
-
-    function writeLocalSelection(id) {
-      try { window.localStorage.setItem(STORAGE_KEY, id) } catch { /* storage may be unavailable */ }
-    }
-
-    async function loadSelection() {
-      try {
-        const response = await fetch(API, { headers: { accept: 'application/json' } })
-        if (!response.ok) throw new Error('config unavailable')
-        const value = await response.json()
-        if (definitions.some((item) => item.id === value?.activeTheme)) return value.activeTheme
-      } catch { /* local fallback keeps the client usable */ }
-      return readLocalSelection()
-    }
-
-    async function persistSelection(id) {
-      writeLocalSelection(id)
+    async function persistPalette() {
+      const activeTheme = config.palette + '-' + config.scheme
       try {
         const response = await fetch(API, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ activeTheme: id }),
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ activeTheme }),
         })
-        if (!response.ok) throw new Error('Host rejected theme selection')
+        if (!response.ok) throw new Error('Host rejected palette')
       } catch (error) {
-        console.warn('[tech-theme] durable selection save failed; local fallback retained:', error)
+        // localStorage remains the fallback if the Host route is unavailable.
+        console.warn('[tech-theme] palette persistence fallback:', error)
       }
     }
-
-    function ThemePicker({ theme, onSelect, busy }) {
-      const language = (navigator.language || 'zh').toLowerCase()
-      const english = language.startsWith('en')
-      const activeId = theme
-      return h('div', { className: 'tt-root' },
-        h('div', { className: 'tt-intro' },
-          h('div', { className: 'tt-heading' }, english ? 'Theme library' : '主题库'),
-          h('div', { className: 'tt-subtitle' }, english
-            ? 'Choose a native DSH theme. Appearance mode remains controlled by DSH.'
-            : '选择一套原生 DSH 主题；浅色 / 深色外观由 DSH 主题运行时管理。')),
-        ...Object.entries(PALETTES).map(([family, palette]) => {
-          const darkId = family + '-dark'
-          const lightId = family + '-light'
-          const active = activeId === darkId || activeId === lightId
-          const swatches = [palette.dark.background, palette.dark.surface, palette.dark.accent, palette.light.background, palette.light.accent]
-          return h('section', { className: 'tt-card', key: family, 'data-active': active ? 'true' : 'false' },
-            h('div', { className: 'tt-card-main' },
-              h('div', { className: 'tt-card-title' }, palette.name),
-              h('div', { className: 'tt-card-description' }, palette.description),
-              h('div', { className: 'tt-swatches' },
-                ...swatches.map((color, index) => h('span', { key: index, style: { background: color } }))),
-              h('div', { className: 'tt-card-actions' },
-                h('button', {
-                  type: 'button', disabled: busy,
-                  'aria-pressed': activeId === darkId,
-                  onClick: () => onSelect(darkId),
-                }, english ? 'Dark' : '深色'),
-                h('button', {
-                  type: 'button', disabled: busy,
-                  'aria-pressed': activeId === lightId,
-                  onClick: () => onSelect(lightId),
-                }, english ? 'Light' : '浅色'),
-                active ? h('span', { className: 'tt-active' }, english ? 'Active' : '正在使用') : null
-              )
-            )
-          )
-        }),
-        h('div', { className: 'tt-footnote' }, (english
-          ? 'Theme selection is stored by the Host and restored on startup. Wallpaper and decorative effects are intentionally separate.'
-          : '主题选择由 Host 持久化并在启动时恢复。壁纸和装饰效果不属于主题核心，已从本插件中拆分。'))
+    function paletteTokens() {
+      const [bg,s1,s2,accent,accent2,fg,muted,border] = PALETTES[config.palette][config.scheme]
+      const rgba = (hex,a) => {
+        const n = hex.slice(1)
+        return 'rgba(' + [0,2,4].map(i => parseInt(n.slice(i,i+2),16)).join(',') + ',' + a + ')'
+      }
+      const pair = (v) => ({ light: v, dark: v })
+      return {
+        '--dsw-alias-bg-base': pair(bg), '--dsw-alias-bg-layer-1': pair(s1),
+        '--dsw-alias-bg-layer-2': pair(s2), '--dsw-alias-bg-layer-3': pair(s2),
+        '--dsw-alias-bg-overlay': pair(s1), '--dsw-alias-bg-module-platform': pair(bg),
+        '--dsw-alias-border-l1': pair(rgba(border,.16)), '--dsw-alias-border-l2': pair(rgba(border,.24)),
+        '--dsw-alias-border-l3': pair(rgba(border,.38)), '--dsw-alias-border-l4': pair(rgba(border,.52)),
+        '--dsw-alias-border-selected': pair(accent),
+        '--dsw-alias-brand-primary': pair(accent), '--dsw-alias-brand-primary-new-colorprimary-new-color': pair(accent),
+        '--dsw-alias-brand-text': pair(accent), '--dsw-alias-brand-primary-invert': pair(bg),
+        '--dsw-alias-button-primary-hover': pair(accent2), '--dsw-alias-button-contrast-fill': pair(accent),
+        '--dsw-alias-button-info-fill': pair(accent2), '--dsw-alias-button-info-hover': pair(accent),
+        '--dsw-alias-label-primary': pair(fg), '--dsw-alias-label-secondary': pair(muted),
+        '--dsw-alias-label-tertiary': pair(muted), '--dsw-alias-label-on-color': pair(bg),
+        '--dsw-alias-link': pair(accent2), '--dsw-alias-icon-primary': pair(fg),
+        '--dsw-alias-icon-secondary': pair(muted), '--dsw-alias-control-fill': pair(s2),
+        '--dsw-alias-control-border': pair(rgba(border,.5)),
+      }
+    }
+    function applyPalette() {
+      const id = config.palette + '-' + config.scheme
+      try { appCtx?.theme?.setTheme(id) } catch (error) { console.warn('[tech-theme] palette activation failed:', error) }
+    }
+    function applyStyle() {
+      if (!styleNode) {
+        styleNode = document.createElement('style')
+        styleNode.id = 'dsh-tech-theme-appearance'
+        styleNode.setAttribute('data-plugin-css', '@local/tech-theme')
+        document.head.appendChild(styleNode)
+      }
+      const font = config.font === 'custom' ? (config.customFont || 'inherit') : (FONTS[config.font] || 'inherit')
+      const wallpaper = config.wallpaperEnabled && config.wallpaper
+        ? 'url("' + config.wallpaper + '")' : 'none'
+      const fit = config.fit === 'tile' ? 'auto' : config.fit === 'contain' ? 'contain' : 'cover'
+      const position = config.fit === 'tile' ? '0 0' : 'center'
+      const opacity = Math.max(0, Math.min(1, Number(config.opacity)))
+      const scrim = Math.max(0, Math.min(1, Number(config.scrim)))
+      const blur = Math.max(0, Math.min(30, Number(config.blur)))
+      styleNode.textContent = `
+:root{--tt-font-family:${font};--tt-font-size:${config.size}px;--tt-font-weight:${config.weight};--tt-line-height:${config.lineHeight}}
+html body,html body *:not(code):not(pre):not(kbd):not(samp){font-family:var(--tt-font-family)!important}
+html body{font-size:var(--tt-font-size)!important;font-weight:var(--tt-font-weight)!important;line-height:var(--tt-line-height)!important}
+#dsh-tech-theme-wallpaper{position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:${wallpaper};background-size:${fit};background-position:${position};background-repeat:${config.fit === 'tile' ? 'repeat' : 'no-repeat'};opacity:${opacity};filter:blur(${blur}px);transform:scale(1.02)}
+#dsh-tech-theme-scrim{position:fixed;inset:0;z-index:-1;pointer-events:none;background:rgba(0,0,0,${scrim})}
+`
+      let wall = document.getElementById('dsh-tech-theme-wallpaper')
+      if (!wall) { wall = document.createElement('div'); wall.id = 'dsh-tech-theme-wallpaper'; document.body.prepend(wall) }
+      let shade = document.getElementById('dsh-tech-theme-scrim')
+      if (!shade) { shade = document.createElement('div'); shade.id = 'dsh-tech-theme-scrim'; document.body.prepend(shade) }
+      wall.style.display = config.wallpaperEnabled && config.wallpaper ? 'block' : 'none'
+      shade.style.display = config.wallpaperEnabled && config.wallpaper ? 'block' : 'none'
+    }
+    function applyAll() { applyPalette(); applyStyle() }
+    function compressImage(file) {
+      return new Promise((resolve,reject) => {
+        const url = URL.createObjectURL(file)
+        const img = new Image()
+        img.onload = () => {
+          const scale = Math.min(1, 1920 / Math.max(img.width,img.height))
+          const canvas = document.createElement('canvas')
+          canvas.width = Math.round(img.width*scale); canvas.height = Math.round(img.height*scale)
+          const ctx = canvas.getContext('2d')
+          ctx.drawImage(img,0,0,canvas.width,canvas.height)
+          URL.revokeObjectURL(url)
+          resolve(canvas.toDataURL('image/webp',.82))
+        }
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片无法读取')) }
+        img.src = url
+      })
+    }
+    function Section() {
+      const [value,setValue] = React.useState({ ...config })
+      const [status,setStatus] = React.useState('')
+      const [busy,setBusy] = React.useState(false)
+      const fileRef = React.useRef(null)
+      React.useEffect(() => {
+        const sync = (v) => setValue({ ...v })
+        listeners.add(sync)
+        return () => listeners.delete(sync)
+      }, [])
+      const patch = (p) => save(p)
+      const field = (label, control, hint) => h('label',{className:'tt-field'},
+        h('span',null,label),control,hint ? h('small',null,hint) : null)
+      const select = (v,opts,onChange) => h('select',{value:v,onChange:e=>onChange(e.target.value)},...opts.map(([id,name])=>h('option',{key:id,value:id},name)))
+      const range = (v,min,max,step,onChange) => h('input',{type:'range',min,max,step,value:v,onChange:e=>onChange(Number(e.target.value))})
+      const button = (label,fn,disabled=false) => h('button',{type:'button',onClick:fn,disabled},label)
+      const upload = async (e) => {
+        const file=e.target.files?.[0]; e.target.value=''
+        if(!file)return
+        if(!file.type.startsWith('image/')){setStatus('请选择图片文件');return}
+        setBusy(true);setStatus('正在处理壁纸…')
+        try { const data=await compressImage(file); await patch({wallpaper:data,wallpaperEnabled:true});setStatus('壁纸已应用并保存') }
+        catch(err){setStatus(err.message || '壁纸处理失败')}
+        finally{setBusy(false)}
+      }
+      const p = PALETTES[value.palette] || PALETTES['deep-space']
+      const swatches = p[value.scheme]
+      return h('div',{className:'tt-page'},
+        h('div',{className:'tt-group'},
+          h('h3',null,'配色'),
+          field('配色方案',select(value.palette,Object.entries(PALETTES).map(([id,x])=>[id,x.name]),v=>patch({palette:v}))),
+          field('明暗模式',select(value.scheme,[['dark','深色'],['light','浅色']],v=>patch({scheme:v}))),
+          h('div',{className:'tt-swatches'},...swatches.map((c,i)=>h('i',{key:i,style:{background:c}})))
+        ),
+        h('div',{className:'tt-group'},
+          h('h3',null,'壁纸'),
+          h('input',{ref:fileRef,type:'file',accept:'image/*',hidden:true,onChange:upload}),
+          value.wallpaper ? h('img',{className:'tt-preview',src:value.wallpaper,alt:'壁纸预览'}) : h('div',{className:'tt-empty'},'尚未选择壁纸'),
+          h('div',{className:'tt-actions'},button(busy?'处理中…':'选择壁纸',()=>fileRef.current?.click(),busy),button('移除壁纸',()=>patch({wallpaper:'',wallpaperEnabled:false}),!value.wallpaper)),
+          field('背景显示',select(value.fit,[['cover','铺满'],['contain','完整显示'],['tile','平铺']],v=>patch({fit:v}))),
+          field('壁纸透明度',range(value.opacity,0,1,.05,v=>patch({opacity:v}))),
+          field('背景遮罩',range(value.scrim,0,.9,.05,v=>patch({scrim:v}))),
+          field('模糊程度',range(value.blur,0,30,1,v=>patch({blur:v}))),
+          h('label',{className:'tt-check'},h('input',{type:'checkbox',checked:value.wallpaperEnabled,onChange:e=>patch({wallpaperEnabled:e.target.checked})}),'启用壁纸')
+        ),
+        h('div',{className:'tt-group'},
+          h('h3',null,'字体'),
+          field('字体类型',select(value.font,[['system','跟随系统'],['sans','无衬线'],['serif','衬线'],['mono','等宽'],['rounded','圆润'],['custom','自定义字体']],v=>patch({font:v}))),
+          value.font==='custom' ? field('字体名称',h('input',{value:value.customFont,onChange:e=>patch({customFont:e.target.value}),placeholder:'填写系统已安装的字体名称'})) : null,
+          field('字号',range(value.size,12,20,1,v=>patch({size:v}))),
+          field('字重',select(String(value.weight),[['300','Light'],['400','Regular'],['500','Medium'],['600','Semibold'],['700','Bold']],v=>patch({weight:Number(v)}))),
+          field('行高',range(value.lineHeight,1.2,2,.05,v=>patch({lineHeight:v}))),
+        ),
+        status ? h('div',{className:'tt-status'},status) : null,
+        h('div',{className:'tt-note'},'壁纸、配色和字体可以独立组合。设置自动保存在当前浏览器配置中。')
       )
     }
-
-    function registerPicker(ctx, state) {
-      const react = React
-      function Section() {
-        const [active, setActive] = react.useState(state.active)
-        const [busy, setBusy] = react.useState(false)
-        react.useEffect(() => {
-          const sync = () => setActive(state.active)
-          state.listeners.add(sync)
-          return () => state.listeners.delete(sync)
-        }, [])
-        const choose = async (id) => {
-          if (busy || !definitions.some((item) => item.id === id)) return
-          setBusy(true)
-          try {
-            await persistSelection(id)
-            state.active = id
-            ctx.theme.setTheme(id)
-            for (const listener of state.listeners) listener()
-          } finally {
-            setBusy(false)
-          }
-        }
-        return h(ThemePicker, { theme: active, onSelect: choose, busy })
-      }
-
-      ctx.slots.inject('settings.section', () => ctx.slots.register({
-        name: 'settings.section',
-        id: NS,
-        order: 45,
-        label: () => '主题 / Themes',
-      }, Section))
-    }
-
     const CSS = `
-.tt-root{display:flex;flex-direction:column;gap:12px;padding:4px 0;color:var(--dsw-alias-label-primary)}
-.tt-intro{display:flex;flex-direction:column;gap:4px;margin-bottom:2px}
-.tt-heading{font-size:16px;font-weight:650}
-.tt-subtitle,.tt-card-description,.tt-footnote{font-size:12px;color:var(--dsw-alias-label-secondary);line-height:1.55}
-.tt-card{border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:12px;background:var(--dsw-alias-bg-layer-1)}
-.tt-card[data-active=true]{border-color:var(--dsw-alias-border-selected);box-shadow:0 0 0 1px var(--dsw-alias-border-selected)}
-.tt-card-main{display:flex;flex-direction:column;gap:7px}
-.tt-card-title{font-size:13px;font-weight:600}
-.tt-swatches{display:flex;gap:6px}
-.tt-swatches span{width:28px;height:20px;border-radius:6px;border:1px solid var(--dsw-alias-border-l2)}
-.tt-card-actions{display:flex;align-items:center;gap:8px}
-.tt-card-actions button{border:1px solid var(--dsw-alias-border-l2);border-radius:7px;padding:6px 12px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-size:12px;cursor:pointer}
-.tt-card-actions button[aria-pressed=true]{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-on-color)}
-.tt-card-actions button:disabled{opacity:.55;cursor:wait}
-.tt-active{font-size:11px;color:var(--dsw-alias-label-secondary);margin-left:auto}
-.tt-footnote{padding:8px 2px}
+.tt-page{display:flex;flex-direction:column;gap:14px;padding:4px 0;color:var(--dsw-alias-label-primary)}
+.tt-group{display:flex;flex-direction:column;gap:9px;padding:13px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}
+.tt-group h3{font-size:14px;font-weight:650;margin:0 0 2px}
+.tt-field{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.tt-field select,.tt-field input:not([type=range]){width:100%;box-sizing:border-box;padding:8px 9px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.tt-field input[type=range]{width:100%;accent-color:var(--dsw-alias-brand-primary)}
+.tt-field small{opacity:.7}
+.tt-swatches{display:flex;gap:6px}.tt-swatches i{width:28px;height:24px;border-radius:6px;border:1px solid var(--dsw-alias-border-l2)}
+.tt-preview{width:100%;max-height:150px;object-fit:cover;border-radius:8px}
+.tt-empty{padding:20px;border:1px dashed var(--dsw-alias-border-l2);border-radius:8px;text-align:center;font-size:12px;opacity:.65}
+.tt-actions{display:flex;gap:8px}.tt-actions button{flex:1;padding:8px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);cursor:pointer}
+.tt-actions button:disabled{opacity:.5}.tt-check{display:flex;align-items:center;gap:8px;font-size:12px}
+.tt-status,.tt-note{font-size:11px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
 `
-
     return {
-      inject: ['slots', 'theme'],
+      inject: ['slots','theme'],
       async apply(ctx) {
-        const state = { active: DEFAULT_THEME, listeners: new Set() }
-        const disposers = []
-        let reconcileTimer = null
-
-        for (const definition of definitions) {
-          try {
-            const dispose = ctx.theme.register(definition)
-            if (typeof dispose === 'function') disposers.push(dispose)
-          } catch (error) {
-            console.warn('[tech-theme] theme registration failed:', definition.id, error)
+        appCtx = ctx
+        for (const [id,palette] of Object.entries(PALETTES)) {
+          for (const scheme of ['dark','light']) {
+            const [background,surface,surface2,accent,accent2,text,muted,border] = palette[scheme]
+            try {
+              ctx.theme.register({ id:id+'-'+scheme, colorScheme:scheme, tokens: {
+                '--dsw-alias-bg-base':background,'--dsw-alias-bg-layer-1':surface,
+                '--dsw-alias-bg-layer-2':surface2,'--dsw-alias-bg-layer-3':surface2,
+                '--dsw-alias-border-l2':border,'--dsw-alias-border-selected':accent,
+                '--dsw-alias-brand-primary':accent,'--dsw-alias-label-primary':text,
+                '--dsw-alias-label-secondary':muted,'--dsw-alias-link':accent2,
+              }})
+            } catch(error) { console.warn('[tech-theme] palette registration failed:',id,scheme,error) }
           }
         }
-
-        const style = document.createElement('style')
-        style.id = 'dsh-tech-theme-settings'
-        style.textContent = CSS
-        document.head.appendChild(style)
-
-        registerPicker(ctx, state)
-        const selected = await loadSelection()
-        state.active = selected
+        const style=document.createElement('style');style.id='dsh-tech-theme-settings';style.textContent=CSS;document.head.appendChild(style)
+        ctx.slots.inject('settings.section',()=>ctx.slots.register({
+          name:'settings.section',id:'tech-theme',order:45,label:()=> '外观 / Appearance'
+        },Section))
+        applyAll()
+        // Load the Host's last selected palette if local browser storage is empty.
         try {
-          ctx.theme.setTheme(selected)
-        } catch (error) {
-          console.warn('[tech-theme] could not activate saved theme; using default:', error)
-          state.active = DEFAULT_THEME
-          try { ctx.theme.setTheme(DEFAULT_THEME) } catch { /* host theme remains active */ }
-        }
-        for (const listener of state.listeners) listener()
-
-        // The built-in ui-theme settings scope can finish hydrating after this
-        // plugin starts and briefly adopt its persisted light/dark/system value.
-        // Re-assert our separately persisted theme during that startup window.
-        let reconcileAttempts = 0
-        reconcileTimer = window.setInterval(() => {
-          reconcileAttempts += 1
-          let activeId = ''
-          try { activeId = ctx.theme.getTheme()?.active?.id || '' } catch { /* older runtime */ }
-          if (activeId === state.active || reconcileAttempts >= 30) {
-            window.clearInterval(reconcileTimer)
-            reconcileTimer = null
-            return
+          const response=await fetch(API)
+          const saved=await response.json()
+          const match=/^(.+)-(dark|light)$/.exec(saved.activeTheme || '')
+          if(match && validPalette(match[1]) && !localStorage.getItem(KEY)) {
+            config={...config,palette:match[1],scheme:match[2]}
+            localStorage.setItem(KEY,JSON.stringify(config))
+            applyAll()
           }
-          try { ctx.theme.setTheme(state.active) } catch { /* registration/runtime may still be settling */ }
-        }, 200)
-
-        ctx.effect(() => () => {
-          if (reconcileTimer !== null) window.clearInterval(reconcileTimer)
-          for (const dispose of disposers.reverse()) {
-            try { dispose() } catch { /* continue disposing remaining themes */ }
-          }
+        } catch {}
+        ctx.effect(()=>()=>{
+          document.getElementById('dsh-tech-theme-wallpaper')?.remove()
+          document.getElementById('dsh-tech-theme-scrim')?.remove()
           style.remove()
-        }, 'tech-theme: runtime cleanup')
-      },
+        },'tech-theme: appearance cleanup')
+      }
     }
-  },
+  }
 })
