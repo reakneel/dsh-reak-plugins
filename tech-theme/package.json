@@ -1,32 +1,21 @@
 {
   "name": "@local/tech-theme",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "private": true,
   "type": "module",
-  "description": "A native DSH theme pack: curated token themes, lifecycle-safe registration and persistent selection.",
+  "description": "A lightweight DSH appearance plugin for wallpaper, color palettes and typography.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
     "./icon": "./icon.svg"
   },
-  "files": [
-    "index.js",
-    "client.js",
-    "cordis.patch.yml",
-    "README.md",
-    "icon.svg"
-  ],
+  "files": ["index.js", "client.js", "cordis.patch.yml", "README.md", "icon.svg"],
   "dsh": {
-    "bundle": {
-      "patch": "./cordis.patch.yml"
-    },
+    "bundle": { "patch": "./cordis.patch.yml" },
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": [
-        "@deepseek-ai/dsh-client-ui-theme",
-        "@deepseek-ai/dsh-client-ui-settings"
-      ]
+      "inject": ["@deepseek-ai/dsh-client-ui-theme", "@deepseek-ai/dsh-client-ui-settings"]
     }
   }
 }
