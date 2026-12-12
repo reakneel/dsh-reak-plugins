@@ -12,7 +12,7 @@ window.__ModuleLoader__.load({
     const DEFAULT = {
       palette: 'deep-space', scheme: 'dark',
       wallpaper: '', wallpaperEnabled: false, fit: 'cover',
-      opacity: 0.72, blur: 0, scrim: 0.28,
+      opacity: 0.88, surfaceOpacity: 0.72, blur: 0, scrim: 0.28,
       font: 'system', customFont: '', size: 14, weight: 400, lineHeight: 1.5,
     }
     const PALETTES = {
@@ -97,13 +97,14 @@ window.__ModuleLoader__.load({
       const [bg,surface,,accent,,,,] = PALETTES[config.palette][config.scheme]
       const [lightBg,lightSurface] = PALETTES[config.palette].light
       const [darkBg,darkSurface] = PALETTES[config.palette].dark
-      const opacity = Math.max(.3,Math.min(1,Number(config.opacity)))
+      const opacity = Math.max(.3,Math.min(1,Number(config.surfaceOpacity)))
       const cardOpacity = Math.min(1,opacity+.18)
       try {
         if (appCtx?.theme?.overrideTokens) {
           appCtx.theme.overrideTokens('tech-theme-wallpaper', enabled ? {
             '--dsw-alias-bg-base': { light:'rgba('+parseInt(lightBg.slice(1,3),16)+','+parseInt(lightBg.slice(3,5),16)+','+parseInt(lightBg.slice(5,7),16)+','+opacity+')', dark:'rgba('+parseInt(darkBg.slice(1,3),16)+','+parseInt(darkBg.slice(3,5),16)+','+parseInt(darkBg.slice(5,7),16)+','+opacity+')' },
             '--dsw-alias-bg-layer-1': { light:'rgba('+parseInt(lightSurface.slice(1,3),16)+','+parseInt(lightSurface.slice(3,5),16)+','+parseInt(lightSurface.slice(5,7),16)+','+cardOpacity+')', dark:'rgba('+parseInt(darkSurface.slice(1,3),16)+','+parseInt(darkSurface.slice(3,5),16)+','+parseInt(darkSurface.slice(5,7),16)+','+cardOpacity+')' },
+            '--dsw-specific-sidebar-fill': { light:'rgba('+parseInt(lightBg.slice(1,3),16)+','+parseInt(lightBg.slice(3,5),16)+','+parseInt(lightBg.slice(5,7),16)+','+opacity+')', dark:'rgba('+parseInt(darkBg.slice(1,3),16)+','+parseInt(darkBg.slice(3,5),16)+','+parseInt(darkBg.slice(5,7),16)+','+opacity+')' },
           } : {})
         }
       } catch(error) { console.warn('[tech-theme] wallpaper surface tokens failed:',error) }
@@ -191,6 +192,7 @@ window.__ModuleLoader__.load({
           h('div',{className:'tt-actions'},button(busy?'处理中…':'选择壁纸',()=>fileRef.current?.click(),busy),button('移除壁纸',()=>patch({wallpaper:'',wallpaperEnabled:false}),!value.wallpaper)),
           field('背景显示',select(value.fit,[['cover','铺满'],['contain','完整显示'],['tile','平铺']],v=>patch({fit:v}))),
           field('壁纸透明度',range(value.opacity,0,1,.05,v=>patch({opacity:v}))),
+          field('界面表面透明度',range(value.surfaceOpacity,.3,1,.05,v=>patch({surfaceOpacity:v}))),
           field('背景遮罩',range(value.scrim,0,.9,.05,v=>patch({scrim:v}))),
           field('模糊程度',range(value.blur,0,30,1,v=>patch({blur:v}))),
           h('label',{className:'tt-check'},h('input',{type:'checkbox',checked:value.wallpaperEnabled,onChange:e=>patch({wallpaperEnabled:e.target.checked})}),'启用壁纸')
