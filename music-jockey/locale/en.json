@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Music Jockey",
+    "description": "Song request board (点歌板) backed by the GD Studio online music API: search, queue, playback and lyrics, plus the music_jockey agent tool."
+  }
+}

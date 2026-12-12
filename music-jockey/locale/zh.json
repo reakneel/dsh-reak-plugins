@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "点歌板",
+    "description": "基于 GD Studio 在线音乐 API 的点歌插件：搜索、点歌队列、播放与歌词，并提供 music_jockey 智能体工具。"
+  }
+}
