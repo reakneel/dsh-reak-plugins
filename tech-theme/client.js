@@ -300,6 +300,7 @@ window.__ModuleLoader__.load({
       async apply(ctx) {
         const state = { active: DEFAULT_THEME, listeners: new Set() }
         const disposers = []
+        let reconcileTimer = null
 
         for (const definition of definitions) {
           try {
@@ -327,7 +328,24 @@ window.__ModuleLoader__.load({
         }
         for (const listener of state.listeners) listener()
 
+        // The built-in ui-theme settings scope can finish hydrating after this
+        // plugin starts and briefly adopt its persisted light/dark/system value.
+        // Re-assert our separately persisted theme during that startup window.
+        let reconcileAttempts = 0
+        reconcileTimer = window.setInterval(() => {
+          reconcileAttempts += 1
+          let activeId = ''
+          try { activeId = ctx.theme.getTheme()?.active?.id || '' } catch { /* older runtime */ }
+          if (activeId === state.active || reconcileAttempts >= 30) {
+            window.clearInterval(reconcileTimer)
+            reconcileTimer = null
+            return
+          }
+          try { ctx.theme.setTheme(state.active) } catch { /* registration/runtime may still be settling */ }
+        }, 200)
+
         ctx.effect(() => () => {
+          if (reconcileTimer !== null) window.clearInterval(reconcileTimer)
           for (const dispose of disposers.reverse()) {
             try { dispose() } catch { /* continue disposing remaining themes */ }
           }
