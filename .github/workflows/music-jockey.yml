@@ -1,0 +1,33 @@
+name: Music Jockey Plugin CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "music-jockey/**"
+      - ".github/workflows/music-jockey.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "music-jockey/**"
+      - ".github/workflows/music-jockey.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: music-jockey
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check index.js
+          node --check client.js
+      - name: Validate package metadata
+        run: node -e "const p=require('./package.json'); if (!p.name || !p.exports['.'] || !p.dsh?.client?.immediately) process.exit(1)"
+      - name: Validate package contents
+        run: npm pack --dry-run

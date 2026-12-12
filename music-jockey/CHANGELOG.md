@@ -1,0 +1,20 @@
+# Changelog
+
+## 3.0.0 — Development preview
+- Redesign the player around a QQ Music-inspired dark listening interface with compact icon controls.
+- Move synchronized lyrics into a dedicated right-side panel on desktop.
+- Add enhanced LRC word-timestamp parsing and active-word highlighting when the source provides word timings.
+- Add an IndexedDB-backed local library for track metadata, audio blobs, playlists and play history, with playlist creation and track organization.
+- Add explicit offline-save controls and cache-first playback with streaming fallback; avoid duplicate downloads during ordinary first playback.
+- Replace the visualizer's captureStream-only path with a Web Audio media-element analyser path.
+- Preserve the existing Cordis/DSH panel registration and page-level audio singleton.
+
+## 2.0.0
+- GROOVE Experience 2.0 — immersive adaptive music player for DSH with cinematic album atmosphere, live visualizer and responsive playback.
+
+## Known limitations
+- Audio blobs can be saved from the browser only when the provider permits cross-origin access. When it does not, Music Jockey keeps streaming playback available and marks the track as streaming-only.
+- Word-level karaoke highlighting requires enhanced LRC timestamps from the lyric provider. Ordinary LRC remains line-synchronized; no word timing is fabricated.
+- Offline playback is available only for successfully cached audio blobs. Provider URL expiry, DRM and provider retention terms remain authoritative.
+- Codec, sample rate, bit depth and production credits are shown only when the provider exposes verifiable metadata.
+- Browser-level playback, CORS and touch interaction tests must be run inside the DSH host environment.
