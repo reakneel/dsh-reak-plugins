@@ -92,33 +92,45 @@ window.__ModuleLoader__.load({
       try { appCtx?.theme?.setTheme(id) } catch (error) { console.warn('[tech-theme] palette activation failed:', error) }
     }
     function applyStyle() {
-      if (!styleNode) {
-        styleNode = document.createElement('style')
-        styleNode.id = 'dsh-tech-theme-appearance'
-        styleNode.setAttribute('data-plugin-css', '@local/tech-theme')
-        document.head.appendChild(styleNode)
+      const enabled = !!(config.wallpaperEnabled && config.wallpaper)
+      const dark = config.scheme === 'dark'
+      const [bg,surface,,accent,,,,] = PALETTES[config.palette][config.scheme]
+      const [lightBg,lightSurface] = PALETTES[config.palette].light
+      const [darkBg,darkSurface] = PALETTES[config.palette].dark
+      const opacity = Math.max(.3,Math.min(1,Number(config.opacity)))
+      const cardOpacity = Math.min(1,opacity+.18)
+      try {
+        if (appCtx?.theme?.overrideTokens) {
+          appCtx.theme.overrideTokens('tech-theme-wallpaper', enabled ? {
+            '--dsw-alias-bg-base': { light:'rgba('+parseInt(lightBg.slice(1,3),16)+','+parseInt(lightBg.slice(3,5),16)+','+parseInt(lightBg.slice(5,7),16)+','+opacity+')', dark:'rgba('+parseInt(darkBg.slice(1,3),16)+','+parseInt(darkBg.slice(3,5),16)+','+parseInt(darkBg.slice(5,7),16)+','+opacity+')' },
+            '--dsw-alias-bg-layer-1': { light:'rgba('+parseInt(lightSurface.slice(1,3),16)+','+parseInt(lightSurface.slice(3,5),16)+','+parseInt(lightSurface.slice(5,7),16)+','+cardOpacity+')', dark:'rgba('+parseInt(darkSurface.slice(1,3),16)+','+parseInt(darkSurface.slice(3,5),16)+','+parseInt(darkSurface.slice(5,7),16)+','+cardOpacity+')' },
+          } : {})
+        }
+      } catch(error) { console.warn('[tech-theme] wallpaper surface tokens failed:',error) }
+      let wall=document.getElementById('dsh-tech-theme-wallpaper')
+      if(!enabled) { wall?.remove(); return }
+      if(!wall) {
+        wall=document.createElement('div'); wall.id='dsh-tech-theme-wallpaper'
+        Object.assign(wall.style,{position:'fixed',inset:'0',zIndex:'-1',pointerEvents:'none',overflow:'hidden'})
+        const img=document.createElement('div');img.className='tt-wall-image'
+        const shade=document.createElement('div');shade.className='tt-wall-shade'
+        Object.assign(img.style,{position:'absolute',inset:'0'})
+        Object.assign(shade.style,{position:'absolute',inset:'0'})
+        wall.append(img,shade);document.body.insertBefore(wall,document.body.firstChild)
       }
-      const font = config.font === 'custom' ? (config.customFont || 'inherit') : (FONTS[config.font] || 'inherit')
-      const wallpaper = config.wallpaperEnabled && config.wallpaper
-        ? 'url("' + config.wallpaper + '")' : 'none'
-      const fit = config.fit === 'tile' ? 'auto' : config.fit === 'contain' ? 'contain' : 'cover'
-      const position = config.fit === 'tile' ? '0 0' : 'center'
-      const opacity = Math.max(0, Math.min(1, Number(config.opacity)))
-      const scrim = Math.max(0, Math.min(1, Number(config.scrim)))
-      const blur = Math.max(0, Math.min(30, Number(config.blur)))
-      styleNode.textContent = `
-:root{--tt-font-family:${font};--tt-font-size:${config.size}px;--tt-font-weight:${config.weight};--tt-line-height:${config.lineHeight}}
-html body,html body *:not(code):not(pre):not(kbd):not(samp){font-family:var(--tt-font-family)!important}
-html body{font-size:var(--tt-font-size)!important;font-weight:var(--tt-font-weight)!important;line-height:var(--tt-line-height)!important}
-#dsh-tech-theme-wallpaper{position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:${wallpaper};background-size:${fit};background-position:${position};background-repeat:${config.fit === 'tile' ? 'repeat' : 'no-repeat'};opacity:${opacity};filter:blur(${blur}px);transform:scale(1.02)}
-#dsh-tech-theme-scrim{position:fixed;inset:0;z-index:-1;pointer-events:none;background:rgba(0,0,0,${scrim})}
-`
-      let wall = document.getElementById('dsh-tech-theme-wallpaper')
-      if (!wall) { wall = document.createElement('div'); wall.id = 'dsh-tech-theme-wallpaper'; document.body.prepend(wall) }
-      let shade = document.getElementById('dsh-tech-theme-scrim')
-      if (!shade) { shade = document.createElement('div'); shade.id = 'dsh-tech-theme-scrim'; document.body.prepend(shade) }
-      wall.style.display = config.wallpaperEnabled && config.wallpaper ? 'block' : 'none'
-      shade.style.display = config.wallpaperEnabled && config.wallpaper ? 'block' : 'none'
+      const img=wall.querySelector('.tt-wall-image'), shade=wall.querySelector('.tt-wall-shade')
+      const fit=config.fit||'cover'
+      Object.assign(img.style,{
+        backgroundImage:'url("'+config.wallpaper+'")',
+        backgroundSize:fit==='tile'||fit==='center'?'auto':fit,
+        backgroundRepeat:fit==='tile'?'repeat':'no-repeat',
+        backgroundPosition:'center',
+        opacity:String(Math.max(0,Math.min(1,Number(config.opacity)))),
+        filter:'blur('+Math.max(0,Math.min(30,Number(config.blur)))+'px)',
+        transform:Number(config.blur)>0?'scale(1.05)':'none'
+      })
+      const tint=dark?'0,0,0':'255,255,255'
+      shade.style.background='rgba('+tint+','+Math.max(0,Math.min(.9,Number(config.scrim)))+')'
     }
     function applyAll() { applyPalette(); applyStyle() }
     function compressImage(file) {
