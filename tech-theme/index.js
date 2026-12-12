@@ -26,7 +26,10 @@ function profileDirectory() {
   const profile = typeof process.env.DSH_PROFILE === 'string' && process.env.DSH_PROFILE.trim()
     ? process.env.DSH_PROFILE.trim()
     : 'desktop'
-  return join(homedir(), '.dsh', 'profiles', profile)
+  const home = typeof process.env.DSH_HOME === 'string' && process.env.DSH_HOME.trim()
+    ? process.env.DSH_HOME.trim()
+    : join(homedir(), '.dsh')
+  return join(home, 'profiles', profile)
 }
 
 const configPath = () => join(profileDirectory(), 'tech-theme.json')
