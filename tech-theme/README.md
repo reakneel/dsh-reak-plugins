@@ -1,55 +1,49 @@
 # Tech Theme
 
-A native DSH theme pack. It registers curated themes with the DSH ThemeRuntime and provides a small theme library page under Settings.
+**Tech Theme 是 DSH 的个人外观插件。** 它只专注于三件事：壁纸、配色、字体。不是主题平台、主题市场或独立渲染引擎。
 
-## What it does
+## 核心功能
 
-- Registers six theme families: Deep Space, Cyber Neon, Aurora, Emerald, Graphite and Sunset.
-- Provides a light and dark variant for each family (12 registered theme IDs).
-- Uses the public `ctx.theme.register()` and `ctx.theme.setTheme()` APIs.
-- Lets the DSH theme presenter render design tokens; this plugin does not paint the application with a parallel CSS theme engine.
-- Persists the selected theme in the active DSH profile at `tech-theme.json` through the Host half.
-- Removes registered themes and plugin-owned settings CSS on unload.
+### 壁纸
+- 上传本地图片，自动压缩为 WebP 后应用。
+- 支持铺满、完整显示和平铺。
+- 可调壁纸透明度、背景遮罩和模糊程度。
+- 可随时启用、停用或移除。
 
-## What it deliberately does not do
+### 配色
+- 六套预设：深空蓝、赛博霓虹、极光紫、翡翠绿、石墨灰、日落粉。
+- 每套均有浅色和深色版本。
+- 配色独立于壁纸和字体，可以自由组合。
 
-Wallpaper storage/rendering, AI image analysis, decorative animations, font replacement and arbitrary CSS injection are not theme responsibilities. Those features should live in separate plugins that can optionally complement a theme.
+### 字体
+- 系统、无衬线、衬线、等宽、圆润五种字体方案。
+- 支持填写本机已安装的自定义字体名称。
+- 可调字号、字重和行高。
 
-The native DSH Appearance preference still owns the built-in light/dark/system modes. A selected Tech Theme variant is explicitly light or dark; choose the matching variant in the theme library.
+## 使用与配置
 
-## Architecture
+在 DSH 设置中打开「外观 / Appearance」页面。调整会立即应用，并保存到当前浏览器配置的 localStorage；重新打开页面后恢复。壁纸图片会先缩放至最长边 1920px，再压缩为 WebP，以控制存储占用。
 
-| File | Responsibility |
+配色选择同时通过 Host 的 `/tech-theme/config` 路由保存，浏览器存储不可用时仍可在当前会话中使用。
+
+## 架构边界
+
+| 文件 | 职责 |
 |---|---|
-| `index.js` | Host-owned durable selection route and profile persistence |
-| `client.js` | Theme definitions, ThemeRuntime registration, picker UI and lifecycle cleanup |
-| `cordis.patch.yml` | Registers the Host bundle |
-| `package.json` | Declares the DSH web client and module exports |
+| `client.js` | 外观设置 UI、配色注册、壁纸与字体应用 |
+| `index.js` | Host 端配色选择持久化 |
+| `cordis.patch.yml` | 注册插件 Host bundle |
+| `package.json` | DSH 插件元数据 |
 
-The Host owns only the selected theme ID. Theme colors are registered in the browser with the official ThemeRuntime. The official presenter remains responsible for projecting tokens onto the UI.
+不包含主题市场、在线主题分发、AI 图片分析、动态粒子/极光装饰或复杂主题编辑器。保持插件轻量，优先保证三项核心能力稳定。
 
-## Install / local development
+## 本地验收
 
-Install this package into the DSH web profile and restart the web process:
+1. 启动 DSH 并启用插件。
+2. 打开设置 → 外观，分别调整配色、壁纸和字体。
+3. 确认三项可以独立组合，切换配色不会重置壁纸或字体。
+4. 刷新页面，确认设置恢复。
+5. 测试移除壁纸、禁用壁纸和切换浅/深色。
+6. 卸载插件后，确认插件注入的壁纸层和样式被清理。
 
-```sh
-dsh plugin --profile web add /path/to/dsh-reak-plugins/tech-theme
-dsh web
-```
-
-For a linked local development install, use the package manager's link workflow supported by your DSH profile.
-
-## Validation checklist
-
-1. Start DSH with the plugin enabled.
-2. Open Settings → Themes.
-3. Apply a dark and a light variant from at least two different families.
-4. Reload the web UI and restart DSH; the selected variant should be restored.
-5. Switch back to a built-in DSH appearance and confirm the host still controls its native appearance.
-6. Disable/unload the plugin and confirm its theme registrations and settings CSS are removed.
-
-## Compatibility notes
-
-This plugin targets the DSH web client ThemeRuntime API (`register`, `setTheme`) and the `settings.section` slot. It does not modify DSH core packages. The selected third-party theme ID is persisted by this plugin because the built-in appearance preference schema only owns `light`, `dark` and `system`.
-
-Runtime compatibility should be verified against the exact DSH version used by the target profile.
+> 当前壁纸与字体配置保存在浏览器 localStorage；若清除站点数据或更换浏览器配置，需要重新设置壁纸。
