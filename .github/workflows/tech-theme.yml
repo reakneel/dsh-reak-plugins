@@ -1,0 +1,32 @@
+name: tech-theme
+
+on:
+  push:
+    branches: [main, refactor/tech-theme-plugin]
+    paths:
+      - 'tech-theme/**'
+      - '.github/workflows/tech-theme.yml'
+  pull_request:
+    paths:
+      - 'tech-theme/**'
+      - '.github/workflows/tech-theme.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check tech-theme/index.js
+          node --check tech-theme/client.js
+      - name: Validate package metadata
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const p = JSON.parse(fs.readFileSync('tech-theme/package.json', 'utf8')); if (p.name !== '@local/tech-theme') throw new Error('unexpected package name'); if (p.dsh?.client?.platform !== 'web') throw new Error('client platform must be web'); if (!p.exports?.['./client']) throw new Error('missing client export');"
+      - name: Validate plugin patch
+        run: |
+          grep -q "id: tech-theme" tech-theme/cordis.patch.yml
+          grep -q "name: '@local/tech-theme'" tech-theme/cordis.patch.yml
