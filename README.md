@@ -8,6 +8,7 @@ A collection of independent Cordis / DSH plugins maintained in one repository.
 |---|---|---|
 | Reak Pet | [`dsh-reak-pet/`](./dsh-reak-pet/) | Desktop pet and agent workbench. |
 | Music Jockey | [`music-jockey/`](./music-jockey/) | QQ Music-inspired player with synchronized lyrics, audio-reactive visuals and a persistent local music library. |
+| Tech Theme | [`tech-theme/`](./tech-theme/) | Native DSH theme pack with curated light/dark token themes and persistent selection. |
 
 ## Music Jockey
 
