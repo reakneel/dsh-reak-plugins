@@ -1,9 +1,9 @@
 {
   "name": "@local/music-jockey",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
-  "description": "QQ Music-inspired immersive Cordis/DSH music player with synchronized lyrics, real-time audio visualization and a persistent local music library.",
+  "description": "Purple Lounge desktop music player for Cordis/DSH with synchronized lyrics, audio visualization and a persistent local music library.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
