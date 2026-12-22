@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.0 — Purple Lounge redesign
+- Rework the player visual hierarchy with a purple-indigo music-app theme and responsive desktop layout.
+- Keep the request queue visible by default; lyrics are opened on demand so they no longer permanently displace discovery and queue content.
+- Refresh the header, search controls, now-playing stage, queue rows, fixed player and settings drawers.
+- Preserve the page-level audio singleton, Host API contract, queue persistence, IndexedDB library, lyric parser and visualizer behavior.
+- Update README with the new layout and accurate library capabilities.
+
+
 ## 3.0.0 — Development preview
 - Redesign the player around a QQ Music-inspired dark listening interface with compact icon controls.
 - Move synchronized lyrics into a dedicated right-side panel on desktop.
