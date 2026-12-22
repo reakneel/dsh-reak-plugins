@@ -563,27 +563,33 @@ window.__ModuleLoader__.load({
       .mjx-playlist-create{display:flex;gap:8px;margin-top:16px}.mjx-playlist-create .mjx-input{height:34px}
       .mjx-playlist-list{margin-top:10px}.mjx-playlist-row{display:flex;align-items:center;gap:10px;padding:7px 4px;color:#e7ece9;font-size:12px}.mjx-playlist-row>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-      /* Music Jockey 3.0 — QQ Music-inspired listening layout */
-      .mjx-panel{--mjx-accent:#31c27c;--mjx-accent-strong:#54d99a;background:#101318;color:#f7f8fa}
-      .mjx-panel:before{background:radial-gradient(ellipse at 50% 0%,rgba(49,194,124,.14),transparent 52%)}
-      .mjx-header{background:rgba(16,19,24,.96);border-color:rgba(255,255,255,.08)}
-      .mjx-primary,.mjx-play{background:#31c27c;border-color:#31c27c;color:#071b11}
-      .mjx-primary:hover:not(:disabled),.mjx-play:hover:not(:disabled){background:#54d99a;border-color:#54d99a}
-      .mjx-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,34%);min-height:0;overflow:hidden}
-      .mjx-results{min-height:0}.mjx-queue{display:none!important}.mjx-body>.mjx-lyrics{display:block;width:auto;min-width:0;min-height:0;border-left:1px solid rgba(255,255,255,.08)}
-      .mjx-hero{min-height:190px;margin:18px 20px 8px;padding:24px;border:0;border-radius:18px;background:linear-gradient(120deg,#1a2825,#18202b 58%,#222038)}
-      .mjx-heroart{width:148px;height:148px}.mjx-vinyl{width:140px;height:140px}.mjx-vinyl-label{width:76px;height:76px}
-      .mjx-lyrics{height:100%;max-height:none;min-height:0;overflow-y:auto;border:0;border-left:1px solid rgba(255,255,255,.07);padding:26px 22px;text-align:left;background:linear-gradient(180deg,rgba(22,28,32,.96),rgba(15,19,24,.98))}
-      .mjx-lyrichead{position:sticky;top:-26px;z-index:2;padding:8px 0 16px;background:linear-gradient(#161c20 72%,transparent);font-size:11px}
-      .mjx-line{padding:12px 0;font-size:16px;line-height:1.85;transition:opacity .25s,transform .25s}
-      .mjx-lineactive{font-size:20px;color:#fff;text-shadow:0 0 24px rgba(49,194,124,.24)}
-      .mjx-linetrans{font-size:13px;color:#9da9a5;margin-top:2px}.mjx-wordactive{color:#31c27c;text-shadow:0 0 18px rgba(49,194,124,.3)}
-      .mjx-player{background:rgba(17,21,25,.98);border-color:rgba(255,255,255,.09)}
-      .mjx-iconbtn{width:38px;height:38px}.mjx-play{width:44px;height:44px}
-      .mjx-currentrow{background:rgba(49,194,124,.09);border-color:rgba(49,194,124,.2)}
-      .mjx-currentname,.mjx-eyebrow,.mjx-details-section{color:#54d99a}
-      .mjx-mode[aria-pressed=true]{background:rgba(49,194,124,.15);color:#54d99a}
-      @media(max-width:760px){.mjx-panel .mjx-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(260px,1fr) minmax(150px,26vh)}.mjx-panel .mjx-queue{display:none}.mjx-panel .mjx-body>.mjx-lyrics{height:auto;min-height:150px;border-left:0;border-top:1px solid rgba(255,255,255,.08)}.mjx-panel .mjx-heroart{width:92px;height:92px}.mjx-panel .mjx-vinyl{width:88px;height:88px}}
+      /* Music Jockey v2 visual system — purple lounge, queue-first desktop layout */
+      '.mjx-panel{--mjx-accent:#9b5cff;--mjx-accent-strong:#bd8cff;--mjx-accent-contrast:#fff;background:#090b18;color:#f7f5ff;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif}',
+      '.mjx-panel:before{z-index:0;background:radial-gradient(ellipse at 52% -12%,rgba(126,77,255,.28),transparent 48%),radial-gradient(ellipse at 100% 72%,rgba(67,67,194,.12),transparent 42%)}',
+      '.mjx-panel>*{position:relative;z-index:1}',
+      '.mjx-header{min-height:78px;flex-wrap:nowrap;gap:14px;padding:13px 20px;background:rgba(12,14,31,.96);border-bottom:1px solid rgba(166,145,255,.15);box-shadow:0 8px 28px rgba(0,0,0,.16)}',
+      '.mjx-titlewrap{min-width:145px;gap:2px}.mjx-title{font-size:18px;letter-spacing:.13em;color:#fff}.mjx-sub{font-size:9px;letter-spacing:.12em;color:#9291b4}',
+      '.mjx-library-trigger{flex:none;width:38px;height:38px;border:1px solid rgba(173,153,255,.15);background:rgba(255,255,255,.035);color:#c8baff}',
+      '.mjx-searchbar{min-width:220px;gap:8px}.mjx-input{height:42px;padding:0 16px;border-radius:13px;background:#171a32;border-color:rgba(166,151,255,.16);color:#fff}.mjx-input::placeholder{color:#777b9d}.mjx-input:focus{border-color:#985cff;box-shadow:0 0 0 3px rgba(155,92,255,.15)}',
+      '.mjx-select{height:42px;border-radius:12px;background:#171a32;border-color:rgba(166,151,255,.16);color:#e7e1ff}.mjx-button{height:38px;border-radius:12px;background:#191c36;border-color:rgba(166,151,255,.16);color:#e9e5ff}.mjx-primary,.mjx-play{background:linear-gradient(135deg,#a64dff,#7544ef);border-color:#985cff;color:#fff;box-shadow:0 5px 20px rgba(139,74,255,.25)}.mjx-primary:hover:not(:disabled),.mjx-play:hover:not(:disabled){background:linear-gradient(135deg,#bb78ff,#895cff);border-color:#bb78ff}',
+      '.mjx-modebar{gap:2px;padding:4px;border-radius:13px;background:#15172d;border-color:rgba(166,151,255,.14)}.mjx-mode{padding:7px 9px;color:#8585a9;font-size:10px}.mjx-mode[aria-pressed=true]{background:rgba(151,83,255,.2);color:#d7c2ff}',
+      '.mjx-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,31%);gap:0;min-height:0;overflow:hidden;background:transparent}',
+      '.mjx-results{min-height:0;overflow:hidden;background:transparent}.mjx-queue{display:flex!important;width:auto;min-width:0;min-height:0;border-left:1px solid rgba(166,151,255,.12);background:linear-gradient(180deg,rgba(21,23,46,.94),rgba(12,14,29,.98))}',
+      '.mjx-hero{min-height:210px;margin:18px 20px 10px;padding:24px 28px;border:1px solid rgba(174,148,255,.22);border-radius:20px;background:linear-gradient(112deg,rgba(34,37,91,.96),rgba(35,31,78,.94) 58%,rgba(73,43,112,.92));box-shadow:0 16px 42px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06)}',
+      '.mjx-hero:before{background:radial-gradient(ellipse at 82% 50%,rgba(168,104,255,.3),transparent 56%)}.mjx-hero-copy{position:relative;z-index:1}.mjx-eyebrow{color:#b88aff;font-size:10px;font-weight:700;letter-spacing:.2em}.mjx-hero-title{font-size:clamp(21px,2.1vw,30px);font-weight:760;color:#fff}.mjx-hero-meta{color:#c0b9df;font-size:13px}',
+      '.mjx-heroart{width:150px;height:150px}.mjx-vinyl{width:142px;height:142px;box-shadow:0 12px 35px rgba(0,0,0,.5),0 0 0 1px rgba(199,173,255,.18)}.mjx-vinyl-label{width:72px;height:72px;border:3px solid #211a3b;background:#36235d}',
+      '.mjx-sectionhead{padding:15px 20px 10px;color:#e9e5ff;font-size:13px;font-weight:700}.mjx-count{color:#8889ad}.mjx-list{padding:0 12px 18px;scrollbar-color:#4e3d82 transparent}',
+      '.mjx-row{gap:12px;padding:10px 12px;border-radius:13px}.mjx-row:hover{background:rgba(136,105,255,.1);border-color:rgba(173,151,255,.13)}.mjx-currentrow{background:rgba(145,86,255,.14);border-color:rgba(170,131,255,.25)}.mjx-art{width:46px;height:46px;border-radius:10px;background:#242344}.mjx-name{color:#f4f1ff;font-size:13px}.mjx-currentname{color:#c69cff}.mjx-meta{color:#8e90b2}.mjx-index{color:#8585ad}',
+      '.mjx-queue .mjx-sectionhead{padding:19px 18px 14px;border-bottom:1px solid rgba(166,151,255,.1)}.mjx-queue .mjx-list{padding:10px 9px 18px}.mjx-queue .mjx-row{padding:10px 9px;gap:9px}.mjx-queue .mjx-art{width:42px;height:42px}.mjx-queue .mjx-actions{opacity:.7}',
+      '.mjx-lyrics{position:absolute;z-index:5;right:0;top:0;bottom:0;width:31%;height:auto;max-height:none;overflow:auto;border:0;border-left:1px solid rgba(166,151,255,.16);padding:24px 22px;background:linear-gradient(180deg,rgba(18,20,42,.98),rgba(9,11,25,.99));box-shadow:-18px 0 45px rgba(0,0,0,.32);text-align:left}',
+      '.mjx-lyrichead{position:sticky;top:-24px;z-index:2;padding:8px 0 16px;background:linear-gradient(#12142a 72%,transparent);color:#a7a1c8}.mjx-line{padding:10px 0;color:#8585a8;font-size:15px;line-height:1.9}.mjx-lineactive{font-size:19px;color:#fff;text-shadow:0 0 24px rgba(161,99,255,.3)}.mjx-linetrans{font-size:12px;color:#9995b8}.mjx-wordactive{color:#c18aff;text-shadow:0 0 16px rgba(174,105,255,.32)}',
+      '.mjx-player{min-height:76px;gap:13px;padding:11px 18px;background:rgba(13,15,32,.98);border-top:1px solid rgba(166,151,255,.16);box-shadow:0 -12px 32px rgba(0,0,0,.28)}.mjx-cover{width:50px;height:50px;border-radius:10px;background:#242344}.mjx-track{max-width:210px}.mjx-controls{gap:5px}.mjx-iconbtn{color:#c7c3e6}.mjx-iconbtn:hover:not(:disabled){background:rgba(155,92,255,.18)}.mjx-play{width:46px;height:46px}.mjx-progress{width:min(24vw,300px);color:#9994ba}.mjx-vol{width:100px;color:#aaa4ca}.mjx-range{accent-color:#a66aff}.mjx-attribution{max-width:145px;color:#777797}',
+      '.mjx-drawer-backdrop{background:rgba(3,4,15,.68);backdrop-filter:blur(8px)}.mjx-details-drawer{background:#11142b;border-color:rgba(166,151,255,.18);color:#f4f1ff}.mjx-details-head,.mjx-details-section{color:#bb8cff}.mjx-details-row{border-color:rgba(166,151,255,.12)}.mjx-details-row span{color:#9995b8}.mjx-details-row strong{color:#f1edff}.mjx-details-note{background:#1a1d3b;color:#a9a5c6}.mjx-setting-row{color:#eeeaff;border-color:rgba(166,151,255,.12)}.mjx-setting-row input{accent-color:#a66aff}',
+      '.mjx-fullscreen{background:radial-gradient(ellipse at 50% 25%,rgba(115,66,208,.34),transparent 55%),#080a18}.mjx-fullclose{border-radius:12px}.mjx-fullvinyl{box-shadow:0 20px 80px rgba(0,0,0,.55),0 0 80px rgba(150,86,255,.2)}',
+      '@media(max-width:1100px){.mjx-header{flex-wrap:wrap}.mjx-titlewrap{min-width:125px}.mjx-modebar{margin-left:auto}.mjx-body{grid-template-columns:minmax(0,1fr) minmax(250px,32%)}.mjx-progress{width:20vw}.mjx-attribution{display:none}}',
+      '@media(max-width:760px){.mjx-header{padding:12px;gap:9px}.mjx-titlewrap{min-width:calc(100% - 55px)}.mjx-searchbar{min-width:100%;flex-wrap:wrap}.mjx-input{flex-basis:100%}.mjx-modebar{margin-left:0;max-width:100%;overflow:auto}.mjx-body{display:flex;flex-direction:column}.mjx-results{flex:1;min-height:220px}.mjx-queue{width:100%;max-height:30%;border-left:0;border-top:1px solid rgba(166,151,255,.12)}.mjx-hero{min-height:130px;margin:12px;padding:16px}.mjx-heroart{width:82px;height:82px}.mjx-vinyl{width:78px;height:78px}.mjx-vinyl-label{width:40px;height:40px}.mjx-lyrics{top:0;bottom:0;width:min(100%,420px)}.mjx-player{flex-wrap:wrap;gap:8px;padding:9px 10px}.mjx-track{max-width:none;min-width:calc(100% - 60px)}.mjx-controls{order:3}.mjx-progress{order:4;flex:1 1 55%;width:auto}.mjx-vol{order:5;flex:1 1 25%}}',
+      '@media(max-width:430px){.mjx-queue{max-height:26%}.mjx-hero-title{font-size:19px}.mjx-player{gap:5px}.mjx-cover{width:38px;height:38px}.mjx-iconbtn{width:32px;height:32px}}',
+      '@media(prefers-reduced-motion:reduce){.mjx-panel *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}',
     `
 
     // -------------------------------------------------- page-level player
@@ -975,7 +981,7 @@ window.__ModuleLoader__.load({
       const [cachingKeys, setCachingKeys] = useState(() => new Set());
       const [notice, setNotice] = useState(null);
       const [addedKeys, setAddedKeys] = useState(() => new Set());
-      const [showLyric, setShowLyric] = useState(true); // 1.1：歌词默认展开，可点按钮收起
+      const [showLyric, setShowLyric] = useState(false); // Lyrics are opened on demand; keep the queue visible by default.
       const lyricBoxRef = useRef(null);
       const [expanded, setExpanded] = useState(false);
       const [listeningMode, setListeningMode] = useState(() => {
@@ -1515,7 +1521,7 @@ window.__ModuleLoader__.load({
         h('style', null, CSS),
         h('header', { className: 'mjx-header' },
           h('div', { className: 'mjx-titlewrap' },
-            h('div', { className: 'mjx-title' }, 'GROOVE'),
+            h('div', { className: 'mjx-title' }, 'MUSIC JOCKEY'),
             h('div', { className: 'mjx-sub' }, 'PREMIUM HI-FI MUSIC LOUNGE')),
           h('button', {
             type: 'button', className: 'mjx-iconbtn mjx-library-trigger',
