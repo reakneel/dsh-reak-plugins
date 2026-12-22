@@ -1,15 +1,17 @@
-# Music Jockey 3.0
+# Music Jockey 3.1
 
-A QQ Music-inspired Cordis/DSH desktop music player focused on synchronized lyrics, real audio visualization and a persistent local music library.
+A purple-lounge desktop music player for Cordis/DSH. The 3.1 visual refresh reorganizes the existing player into a music-app layout inspired by familiar desktop streaming services: a compact discovery/search header, a prominent now-playing stage, a persistent request queue and a fixed bottom player.
 
 ## Experience
 
-- Dark, music-first layout with compact icon controls.
-- Large now-playing artwork and an independent right-side lyrics panel.
+- Purple-indigo dark visual system with responsive cards, clearer hierarchy and consistent controls.
+- Search songs across NetEase Cloud Music, JOOX and Bilibili through the existing GD Studio Host adapter.
+- Queue-first desktop layout; the queue is visible by default and lyrics open on demand from the player.
+- Fullscreen listening experience with vinyl, ambient visualizer and synchronized lyric modes.
 - Line-synchronized LRC lyrics; enhanced LRC word highlighting when the provider supplies word timestamps.
 - Live frequency spectrum and time-domain waveform from the actual media signal when browser capture is supported.
 - Persistent page-level audio player: navigating away from the panel does not create another audio element or stop playback.
-- Search and request queue backed by the existing GD Studio Host adapter.
+- Fixed bottom playback controls with seek, volume, track details and lyric access.
 
 ## Local music library
 
@@ -22,7 +24,7 @@ The browser-side library uses IndexedDB stores for:
 
 Use the download icon beside a search result to save a track locally. Playback checks the local audio store before resolving a new provider URL. Cached audio is played from a local Blob URL; otherwise the player streams from the provider. Saving is explicit so first playback does not trigger a second full network download.
 
-The library drawer distinguishes **OFFLINE** tracks from **STREAMING ONLY** tracks. Removing a library item deletes its local audio and metadata.
+The library drawer distinguishes **OFFLINE** tracks from **STREAMING ONLY** tracks. Removing a library item deletes its local audio and metadata. Playlist creation and adding saved tracks to a playlist are supported; playlist renaming, reordering and import/export remain future work.
 
 ### Provider and browser constraints
 
@@ -51,12 +53,12 @@ node --check client.js
 npm pack --dry-run
 ```
 
-GitHub Actions runs the same syntax and package checks on pushes to the development branch and pull requests.
+GitHub Actions runs syntax and package checks on pushes to the development branch and pull requests.
 
-## Current preview limitations
+## Validation still required
 
-- Enhanced karaoke highlighting is only as accurate as the source timestamps. Ordinary LRC uses line-level synchronization.
-- Browser audio cache availability depends on CORS and provider permissions.
-- The analyser uses captured media where available. Same-origin media can use a Web Audio media-element source as a fallback; unsupported cross-origin paths are reported unavailable rather than risking muted playback.
-- The playlist object store is initialized, but playlist creation/editing and import/export remain follow-up work.
-- Validate playback, audio cache, lyrics timing, fullscreen, and DSH navigation in the actual desktop runtime before release.
+- Validate playback, queue mutations, audio cache, lyric timing, fullscreen, keyboard shortcuts and DSH navigation in the actual desktop runtime.
+- Enhanced karaoke highlighting depends on provider timestamps; ordinary LRC remains line-synchronized.
+- Audio cache availability depends on provider CORS and permissions.
+- The analyser uses captured media where available. Unsupported cross-origin paths are reported unavailable rather than risking muted playback.
+- Test the layout at narrow DSH panel widths and with long song / artist names before release.
