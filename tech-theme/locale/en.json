@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Tech theme · Wallpaper",
-    "description": "Unified theme + wallpaper control in the DSH desktop client's Settings → Wallpaper page: 8 curated theme presets (deep-space / cyberpunk / aurora / emerald / lava / sunset / mint / graphite), upload-any-image auto-matching (local Canvas sampling + optional AI aesthetic analysis), swappable decorative layers with animated flow effects, plus a real local-image wallpaper background (opacity / blur / scrim / fit), light/dark adaptive.",
+    "description": "A DSH appearance plugin with six color palettes and light/dark variants, local image wallpaper (cover/contain/tile, opacity, surface opacity, scrim and blur), and typography controls for font family, size, weight and line height.",
     "detail": "docs/DETAIL.md"
   }
 }
