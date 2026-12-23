@@ -25,6 +25,7 @@ window.__ModuleLoader__.load({
     const zh = {
       'panel.label': '点歌板',
       'nav.discover': '发现',
+      'nav.play': '播放',
       'nav.library': '音乐库',
       'nav.queue': '播放队列',
       'nav.settings': '设置',
@@ -78,6 +79,7 @@ window.__ModuleLoader__.load({
     const en = {
       'panel.label': 'Music Jockey',
       'nav.discover': 'Discover',
+      'nav.play': 'Listen',
       'nav.library': 'Your Library',
       'nav.queue': 'Play Queue',
       'nav.settings': 'Settings',
@@ -619,10 +621,57 @@ window.__ModuleLoader__.load({
       '@media(max-width:760px){.mjx-nav{position:relative;inset:auto;width:auto;height:auto;flex:none;flex-direction:row;align-items:center;padding:8px 10px;border-right:0;border-bottom:1px solid rgba(166,151,255,.13)}.mjx-nav-brand{display:none}.mjx-nav-links{flex:1;flex-direction:row;gap:5px}.mjx-nav-link{justify-content:center;min-height:37px;padding:0 9px;gap:6px}.mjx-nav-bottom{margin:0}.mjx-header,.mjx-body,.mjx-player{margin-left:0}.mjx-header{padding:12px;gap:9px}.mjx-titlewrap{min-width:calc(100% - 55px)}.mjx-searchbar{min-width:100%;flex-wrap:wrap}.mjx-input{flex-basis:100%}.mjx-modebar{margin-left:0;max-width:100%;overflow:auto}.mjx-body{display:flex;flex-direction:column}.mjx-results{flex:1;min-height:220px}.mjx-queue{width:100%;max-height:30%;border-left:0;border-top:1px solid rgba(166,151,255,.12)}.mjx-hero{min-height:130px;margin:12px;padding:16px}.mjx-heroart{width:82px;height:82px}.mjx-vinyl{width:78px;height:78px}.mjx-vinyl-label{width:40px;height:40px}.mjx-lyrics{top:0;bottom:0;width:min(100%,420px)}.mjx-player{flex-wrap:wrap;gap:8px;padding:9px 10px}.mjx-track{max-width:none;min-width:calc(100% - 60px)}.mjx-controls{order:3}.mjx-progress{order:4;flex:1 1 55%;width:auto}.mjx-vol{order:5;flex:1 1 25%}}',
       '@media(max-width:430px){.mjx-queue{max-height:26%}.mjx-hero-title{font-size:19px}.mjx-player{gap:5px}.mjx-cover{width:38px;height:38px}.mjx-iconbtn{width:32px;height:32px}}',
       '@media(prefers-reduced-motion:reduce){.mjx-panel *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}',
+
+      '.mjx-listening-page{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(0,1.15fr);gap:clamp(20px,4vw,64px);align-items:center;min-height:0;height:100%;padding:clamp(18px,4vw,52px);overflow:hidden;background:#fff}',
+      '.mjx-listening-artwork{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;text-align:center}',
+      '.mjx-listening-artwork>img{display:block;width:min(100%,min(38vh,340px));aspect-ratio:1/1;object-fit:cover;border-radius:8px;box-shadow:0 8px 26px #00000018}',
+      '.mjx-listening-artwork>svg{width:min(100%,min(38vh,340px));height:auto;aspect-ratio:1/1;padding:28%;background:#f6f6f6;border-radius:8px;color:#bbb}',
+      '.mjx-listening-track{max-width:100%;margin-top:18px;color:#222;font-size:clamp(16px,2vw,22px);font-weight:650;overflow-wrap:anywhere}',
+      '.mjx-listening-artist{margin-top:5px;color:#999;font-size:13px}',
+      '.mjx-listening-lyrics{display:flex;flex-direction:column;min-width:0;min-height:0;max-height:100%;overflow:hidden}',
+      '.mjx-listening-lyrics .mjx-lyrics{width:100%;max-height:min(68vh,620px)!important;border:0!important;padding:12px 18px!important}',
+      '.mjx-listening-lyrics .mjx-lyrichead{position:sticky;top:0;background:#fff}',
+      '.mjx-header-view-play .mjx-searchbar,.mjx-header-view-play .mjx-modebar{display:none!important}',
+      '@media(max-width:680px){.mjx-listening-page{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px;padding:14px;overflow:auto}.mjx-listening-artwork>img,.mjx-listening-artwork>svg{width:min(42vw,170px)}.mjx-listening-track{margin-top:8px;font-size:16px}.mjx-listening-lyrics .mjx-lyrics{max-height:none!important;min-height:0}}',
+/* Music Jockey 4.0 — NetEase-inspired, balanced, responsive redesign */
+.mjx-panel{--mjx-red:#ec4141;--mjx-ink:#242424;--mjx-muted:#858585;--mjx-line:#ededed;--mjx-paper:#fff;--mjx-soft:#f7f7f7;background:var(--mjx-paper)!important;color:var(--mjx-ink)!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif!important}
+.mjx-panel:before{display:none!important}
+.mjx-header{flex:none;display:flex;align-items:center;gap:16px;min-height:66px;padding:10px 22px!important;background:#fff!important;border-bottom:1px solid var(--mjx-line)!important;box-shadow:none!important}
+.mjx-titlewrap{min-width:112px}.mjx-title{font-size:16px!important;letter-spacing:.02em!important;color:#222!important}.mjx-sub{display:none!important}
+.mjx-tabs{background:#f6f6f6!important;border:0!important;border-radius:9px!important;gap:2px!important}
+.mjx-tab{padding:8px 13px!important;color:#666!important;font-size:13px!important}
+.mjx-tab-active{background:#fff!important;color:var(--mjx-red)!important;box-shadow:0 1px 5px #00000012!important;font-weight:650}
+.mjx-searchbar{min-width:180px!important;gap:7px}.mjx-input{height:36px!important;border:1px solid #e6e6e6!important;border-radius:18px!important;background:#f6f6f6!important;color:#222!important}.mjx-input:focus{border-color:#e9a0a0!important;box-shadow:0 0 0 2px #ec414115!important}.mjx-select{height:34px!important;border:1px solid #e6e6e6!important;border-radius:8px!important;background:#fff!important;color:#555!important}
+.mjx-button{height:34px!important;border:1px solid #e5e5e5!important;border-radius:8px!important;background:#fff!important;color:#555!important}.mjx-primary,.mjx-play{background:var(--mjx-red)!important;border-color:var(--mjx-red)!important;color:#fff!important;box-shadow:none!important}
+.mjx-body{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;background:#fff!important}
+.mjx-results{min-width:0!important;min-height:0!important;overflow:hidden!important;background:#fff!important}
+.mjx-sectionhead{padding:18px 24px 12px!important;color:#252525!important;font-size:15px!important;border-bottom:1px solid #f3f3f3}
+.mjx-list,.mjx-library-page-list,.mjx-queue-page-list{min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d2d2d2 transparent}
+.mjx-row{gap:13px!important;padding:10px 14px!important;border:0!important;border-bottom:1px solid #f4f4f4!important;border-radius:0!important;min-width:0}
+.mjx-row:hover{background:#fafafa!important;border-color:#f0f0f0!important}
+.mjx-currentrow{background:#fff5f5!important;border-left:3px solid var(--mjx-red)!important}
+.mjx-art{width:44px!important;height:44px!important;border-radius:5px!important;box-shadow:none!important}
+.mjx-name{color:#252525!important;font-size:13px!important;font-weight:550!important}.mjx-currentname{color:var(--mjx-red)!important}.mjx-meta,.mjx-index{color:#999!important}
+.mjx-actions{opacity:0!important;transition:opacity .15s ease!important}.mjx-row:hover .mjx-actions,.mjx-row:focus-within .mjx-actions{opacity:1!important}
+.mjx-iconbtn{color:#777!important;border-radius:7px!important}.mjx-iconbtn:hover:not(:disabled){background:#f3f3f3!important;color:var(--mjx-red)!important}
+.mjx-pagehead{padding:24px 24px 16px!important}.mjx-pagehead h2{color:#222!important;font-size:23px!important}.mjx-pagehead p{color:#999!important}.mjx-eyebrow,.mjx-details-head,.mjx-details-section{color:var(--mjx-red)!important}.mjx-page-count{border:0!important;background:#f7f7f7;color:#888!important}
+.mjx-library-toolbar{padding:0 24px 14px!important}.mjx-library-toolbar .mjx-input{max-width:300px}.mjx-playlist-card{border:1px solid #eee!important;border-radius:9px!important;background:#fff!important}.mjx-playlist-symbol{background:#fff1f1!important;color:var(--mjx-red)!important}
+.mjx-queue-toolbar{color:#999!important}.mjx-queue-page-list .mjx-row{border-bottom:1px solid #f2f2f2!important}.mjx-drag-handle{color:#bbb!important}
+.mjx-lyrics{flex:none!important;max-height:min(34vh,300px)!important;overflow-y:auto!important;padding:18px 24px!important;background:#fff!important;border-top:1px solid #f0f0f0!important;color:#333!important;text-align:center!important}
+.mjx-line{padding:7px 0!important;color:#aaa!important;font-size:14px!important;line-height:1.8!important}.mjx-lineactive{font-size:18px!important;color:#292929!important;font-weight:650}.mjx-linetrans{font-size:12px!important;color:#aaa!important}.mjx-wordactive{color:var(--mjx-red)!important;text-shadow:none!important}
+.mjx-player{flex:none!important;min-height:64px!important;max-height:72px!important;gap:12px!important;padding:7px 18px!important;background:#fff!important;border-top:1px solid #eaeaea!important;box-shadow:0 -2px 10px #00000008!important}
+.mjx-cover{width:42px!important;height:42px!important;border-radius:5px!important;box-shadow:none!important}.mjx-track{max-width:190px!important}.mjx-controls{gap:2px!important}.mjx-controls .mjx-iconbtn{width:32px!important;height:32px!important}.mjx-controls .mjx-play{width:38px!important;height:38px!important}
+.mjx-progress{width:min(25vw,260px)!important;gap:7px!important;color:#999!important;font-size:10px!important}.mjx-range{accent-color:var(--mjx-red)!important}.mjx-vol{width:82px!important}.mjx-attribution{display:none!important}
+.mjx-fullscreen{background:#fff!important;color:#222!important}.mjx-fulltitle{color:#222!important}.mjx-fullmeta{color:#888!important}.mjx-fullclose{display:none!important}.mjx-fullmodes{background:#f7f7f7!important;border-color:#eee!important}
+.mjx-details-drawer{background:#fff!important;color:#222!important;border-color:#eee!important}.mjx-details-note{background:#fafafa!important;color:#888!important}
+.mjx-library-list{overflow-y:auto!important;min-height:0!important}.mjx-library-status{color:#299c68!important}
+.mjx-panel :where(button,input,select){font-family:inherit}
+@container (max-width:760px){.mjx-header{gap:8px!important;padding:9px 12px!important}.mjx-titlewrap{min-width:0!important}.mjx-tabs{order:3;flex-basis:100%;justify-content:stretch}.mjx-tab{flex:1;justify-content:center}.mjx-searchbar{order:4;flex-basis:100%;min-width:0!important}.mjx-player{gap:6px!important;padding:6px 9px!important}.mjx-track{min-width:0!important;max-width:none!important;flex:1}.mjx-attribution{display:none!important}}
+@media(max-width:680px){.mjx-header{gap:8px!important;padding:9px 12px!important;flex-wrap:wrap!important}.mjx-titlewrap{min-width:0!important;flex:1}.mjx-tabs{order:3;flex-basis:100%;justify-content:stretch}.mjx-tab{flex:1;justify-content:center;padding:7px 5px!important}.mjx-searchbar{order:4;flex-basis:100%;min-width:0!important}.mjx-searchbar .mjx-input{flex:1;min-width:90px}.mjx-body{overflow:hidden!important}.mjx-pagehead{padding:16px 14px 12px!important}.mjx-library-toolbar{padding:0 14px 12px!important;flex-wrap:wrap}.mjx-library-page-list,.mjx-queue-page-list{padding:0 8px 18px!important}.mjx-player{min-height:60px!important;max-height:66px!important;padding:5px 8px!important;gap:5px!important}.mjx-cover{width:36px!important;height:36px!important}.mjx-track{min-width:0!important}.mjx-track .mjx-name,.mjx-track .mjx-meta{max-width:32vw}.mjx-progress{flex:1 1 100px!important;width:auto!important;min-width:80px!important}.mjx-vol{display:none!important}.mjx-controls .mjx-iconbtn{width:28px!important;height:28px!important}.mjx-controls .mjx-play{width:34px!important;height:34px!important}}
+@media(hover:none){.mjx-actions{opacity:1!important}}
+@media(prefers-reduced-motion:reduce){.mjx-panel *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
     `
-
-    // -------------------------------------------------- page-level player
-
     /**
      * 页面级播放器单例：audio 元素、队列轮询、自动切歌都活在这里，
      * 不属于任何 React 组件 —— 面板卸载（切到别的页面）后继续播放。
@@ -1162,6 +1211,14 @@ window.__ModuleLoader__.load({
         } catch (error) { reportError(error); }
       }, [reportError]);
 
+      const saveTrackToLibrary = useCallback(async (track) => {
+        try {
+          await librarySaveTrack(track);
+          await refreshLibrary();
+          setNotice('Saved to your library. Download audio separately to make it available offline.');
+        } catch (error) { reportError(error); }
+      }, [refreshLibrary, reportError]);
+
       const cacheTrack = useCallback(async (track, quiet = false) => {
         const key = trackKey(track);
         if (!key || cachingKeys.has(key)) return;
@@ -1470,14 +1527,34 @@ window.__ModuleLoader__.load({
               setDragIndex(-1);
             },
             onDragEnd: () => setDragIndex(-1),
+            onPointerUp: (event) => {
+              if (event.pointerType !== 'touch' || dragIndex < 0) return;
+              if (dragIndex !== index) queueAction('move', { index: dragIndex, to: index });
+              setDragIndex(-1);
+            },
+            onPointerCancel: () => setDragIndex(-1),
           },
-            h('span', { className: 'mjx-drag-handle', 'aria-hidden': true, title: 'Drag to reorder' }, '⠿'),
+            h('span', {
+              className: 'mjx-drag-handle', role: 'button', tabIndex: 0,
+              title: 'Drag to reorder', 'aria-label': 'Drag to reorder',
+              onPointerDown: (event) => {
+                if (event.pointerType === 'touch') {
+                  event.preventDefault();
+                  setDragIndex(index);
+                }
+              },
+            }, '⠿'),
             h('span', { className: 'mjx-index' }, index + 1),
             h('div', { className: 'mjx-main' },
               h('div', { className: `mjx-name${isCurrent ? ' mjx-currentname' : ''}` }, track.name),
               h('div', { className: 'mjx-meta' },
                 `${track.artist.join(' / ')}${isCurrent ? ` · ${t('queue.now')}` : ''}`)),
             h('div', { className: 'mjx-actions' },
+              h('button', {
+                type: 'button', className: 'mjx-iconbtn',
+                title: 'Save to library', 'aria-label': 'Save to library',
+                onClick: () => saveTrackToLibrary(track),
+              }, '♡'),
               !isCurrent && h('button', {
                 type: 'button', className: 'mjx-button mjx-small mjx-ghost',
                 title: t('player.play'), onClick: () => queueAction('play', { index }),
@@ -1556,7 +1633,7 @@ window.__ModuleLoader__.load({
             h('div', { className: 'mjx-title' }, 'MUSIC JOCKEY'),
             h('div', { className: 'mjx-sub' }, 'PREMIUM HI-FI MUSIC LOUNGE')),
           h('nav', { className: 'mjx-tabs', 'aria-label': 'Music pages' },
-            [['discover', t('nav.discover')], ['library', t('nav.library')], ['queue', t('nav.queue')]].map(([view, label]) => h('button', { key: view, type: 'button', className: 'mjx-tab' + (activeView === view ? ' mjx-tab-active' : ''), 'aria-current': activeView === view ? 'page' : undefined, onClick: () => { setActiveView(view); if (view === 'library') refreshLibrary(); } }, label, view === 'queue' ? h('span', { className: 'mjx-tab-count' }, String(ps.queue.length)) : null))),
+            [['discover', t('nav.discover')], ['play', t('nav.play')], ['library', t('nav.library')], ['queue', t('nav.queue')]].map(([view, label]) => h('button', { key: view, type: 'button', className: 'mjx-tab' + (activeView === view ? ' mjx-tab-active' : ''), 'aria-current': activeView === view ? 'page' : undefined, onClick: () => { setActiveView(view); if (view === 'library') refreshLibrary(); if (view === 'play') setShowLyric(true); } }, label, view === 'queue' ? h('span', { className: 'mjx-tab-count' }, String(ps.queue.length)) : null))),
           h('div', { className: 'mjx-searchbar' },
             h('input', {
               className: 'mjx-input', type: 'text', value: keyword, ref: searchInputRef,
@@ -1595,6 +1672,12 @@ window.__ModuleLoader__.load({
                 h('button', { type: 'button', className: 'mjx-button mjx-primary', disabled: !playlistDraft.trim(), onClick: createPlaylist }, '+ CREATE PLAYLIST')),
               playlistItems.length > 0 && h('div', { className: 'mjx-playlist-grid' }, playlistItems.map((playlist) => h('div', { className: 'mjx-playlist-card', key: playlist.id }, h('span', { className: 'mjx-playlist-symbol' }, '♫'), h('div', null, h('strong', null, playlist.name), h('small', null, String((playlist.trackKeys || []).length) + ' tracks')), h('button', { type: 'button', className: 'mjx-iconbtn', title: 'Delete playlist', onClick: () => removePlaylist(playlist.id) }, h(IconTrash))))),
               libraryItems.length === 0 ? h('div', { className: 'mjx-empty mjx-library-empty' }, t('library.empty')) : h('div', { className: 'mjx-library-page-list' }, libraryItems.map((track) => h('div', { className: 'mjx-row', key: track.key }, h('span', { className: 'mjx-art' }, h(IconNote)), h('div', { className: 'mjx-main' }, h('div', { className: 'mjx-name' }, track.name), h('div', { className: 'mjx-meta' }, (track.artist || []).join(' / ')), h('div', { className: 'mjx-library-status' }, track.cachedAudio ? 'OFFLINE · ' + (track.cachedBytes / 1048576).toFixed(1) + ' MB' : 'NOT DOWNLOADED')), h('div', { className: 'mjx-actions' }, !track.cachedAudio && h('button', { type: 'button', className: 'mjx-iconbtn', title: 'Download for offline use', disabled: cachingKeys.has(track.key), onClick: () => cacheTrack(track) }, h(IconDownload)), h('button', { type: 'button', className: 'mjx-iconbtn', title: 'Play', onClick: () => playLibraryTrack(track) }, h(IconPlay)), playlistItems[0] && h('button', { type: 'button', className: 'mjx-iconbtn', title: 'Add to playlist', onClick: () => addToPlaylist(playlistItems[0].id, track.key) }, '+'), h('button', { type: 'button', className: 'mjx-iconbtn', title: 'Remove', onClick: () => removeLibraryTrack(track.key) }, h(IconTrash))))))),
+            activeView === 'play' && h('div', { className: 'mjx-listening-page' },
+              h('div', { className: 'mjx-listening-artwork' },
+                ps.picUrl ? h('img', { src: ps.picUrl, alt: currentTrack ? currentTrack.name : 'Album artwork' }) : h(IconNote, { size: 58 }),
+                h('div', { className: 'mjx-listening-track' }, currentTrack ? currentTrack.name : t('player.noTrack')),
+                h('div', { className: 'mjx-listening-artist' }, currentTrack ? currentTrack.artist.join(' / ') : '')),
+              h('div', { className: 'mjx-listening-lyrics' }, lyricSection())),
             activeView === 'queue' && h(React.Fragment, null,
               h('div', { className: 'mjx-pagehead' }, h('div', null, h('div', { className: 'mjx-eyebrow' }, 'UP NEXT'), h('h2', null, t('nav.queue')), h('p', null, 'Drag tracks to reorder your listening session.')), h('span', { className: 'mjx-page-count' }, String(ps.queue.length) + ' TRACKS')),
               h('div', { className: 'mjx-queue-toolbar' }, h('span', null, 'PLAYING ORDER'), h('button', { type: 'button', className: 'mjx-button mjx-small', disabled: ps.queue.length === 0, onClick: () => queueAction('clear', {}) }, t('queue.clear'))),
