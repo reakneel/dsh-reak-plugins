@@ -1,4 +1,4 @@
-# Music Jockey 3.1
+# Music Jockey 3.2
 
 A purple-lounge desktop music player for Cordis/DSH. The 3.1 visual refresh reorganizes the existing player into a music-app layout inspired by familiar desktop streaming services: a compact discovery/search header, a prominent now-playing stage, a persistent request queue and a fixed bottom player.
 
@@ -6,12 +6,14 @@ A purple-lounge desktop music player for Cordis/DSH. The 3.1 visual refresh reor
 
 - Purple-indigo dark visual system with responsive cards, clearer hierarchy and consistent controls.
 - Search songs across NetEase Cloud Music, JOOX and Bilibili through the existing GD Studio Host adapter.
-- Queue-first desktop layout; the queue is visible by default and lyrics open on demand from the player.
+- Dedicated Discover, Your Library and Play Queue pages with a persistent sidebar; the queue is also visible beside Discover on desktop.
+- Library page exposes saved tracks, offline/streaming status, playlist creation, play, add-to-playlist and removal actions.
 - Fullscreen listening experience with vinyl, ambient visualizer and synchronized lyric modes.
 - Line-synchronized LRC lyrics; enhanced LRC word highlighting when the provider supplies word timestamps.
 - Live frequency spectrum and time-domain waveform from the actual media signal when browser capture is supported.
 - Persistent page-level audio player: navigating away from the panel does not create another audio element or stop playback.
 - Fixed bottom playback controls with seek, volume, track details and lyric access.
+- Settings remain available from the navigation and configure listening mode, dynamic lighting, lyric scrolling, queue visibility and custom fullscreen background.
 
 ## Local music library
 
