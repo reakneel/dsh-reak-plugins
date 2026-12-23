@@ -1,13 +1,13 @@
-# Music Jockey 3.2
+# Music Jockey 3.3
 
-A purple-lounge desktop music player for Cordis/DSH. The 3.1 visual refresh reorganizes the existing player into a music-app layout inspired by familiar desktop streaming services: a compact discovery/search header, a prominent now-playing stage, a persistent request queue and a fixed bottom player.
+A purple-lounge desktop music player for Cordis/DSH. The 3.3 refresh uses a single content canvas with compact top-level page tabs, a responsive search header and a fixed bottom player. Discover, Library, Queue and Lyrics no longer compete as simultaneous columns.
 
 ## Experience
 
 - Purple-indigo dark visual system with responsive cards, clearer hierarchy and consistent controls.
 - Search songs across NetEase Cloud Music, JOOX and Bilibili through the existing GD Studio Host adapter.
-- Dedicated Discover, Your Library and Play Queue pages with a persistent sidebar; the queue is also visible beside Discover on desktop.
-- Library page exposes saved tracks, offline/streaming status, playlist creation, play, add-to-playlist and removal actions.
+- Dedicated Discover, Your Library and Play Queue pages selected from a compact top tab bar; no permanent sidebar or always-visible queue column.
+- Library page exposes saved tracks, offline status, sequential download-all, playlist creation, play, add-to-playlist and removal actions.
 - Fullscreen listening experience with vinyl, ambient visualizer and synchronized lyric modes.
 - Line-synchronized LRC lyrics; enhanced LRC word highlighting when the provider supplies word timestamps.
 - Live frequency spectrum and time-domain waveform from the actual media signal when browser capture is supported.
@@ -24,13 +24,13 @@ The browser-side library uses IndexedDB stores for:
 - `playlists`: locally persisted playlists and their track references.
 - `history`: play history.
 
-Use the download icon beside a search result to save a track locally. Playback checks the local audio store before resolving a new provider URL. Cached audio is played from a local Blob URL; otherwise the player streams from the provider. Saving is explicit so first playback does not trigger a second full network download.
+Use the download icon beside a search result to save a track and its audio locally. Playing a track only writes play history; it no longer silently inserts a streaming-only item into the saved library. Playback checks the local audio store before resolving a new provider URL. Cached audio is played from a local Blob URL; otherwise the player streams from the provider. Saving is explicit so first playback does not trigger a second full network download. Existing saved metadata without audio can be downloaded from the Library page.
 
-The library drawer distinguishes **OFFLINE** tracks from **STREAMING ONLY** tracks. Removing a library item deletes its local audio and metadata. Playlist creation and adding saved tracks to a playlist are supported; playlist renaming, reordering and import/export remain future work.
+The Library distinguishes **OFFLINE** tracks from **NOT DOWNLOADED** tracks and provides per-track plus batch offline download. The queue page uses native drag-and-drop reordering; numeric up/down controls are intentionally removed. Removing a library item deletes its local audio and metadata. Playlist creation and adding saved tracks to a playlist are supported; playlist renaming, reordering and import/export remain future work.
 
 ### Provider and browser constraints
 
-Audio caching requires the provider to allow cross-origin audio fetches. Some providers may deny CORS, expire signed URLs, apply DRM, or prohibit local retention. In those cases, the save operation reports failure and normal streaming playback remains available. Music Jockey does not bypass DRM or provider access controls. Only cache audio where the provider's terms and applicable rights permit it.
+Offline downloads are fetched by the DSH Host through a same-origin route, avoiding browser CORS restrictions. Downloads are limited to 128 MiB per track. A provider may still reject Host-side requests, expire signed URLs, return a non-audio response, apply DRM, or prohibit local retention; those cases are reported as download failures and the track remains marked NOT DOWNLOADED. Music Jockey does not bypass DRM or provider access controls. Music Jockey does not bypass DRM or provider access controls. Only cache audio where the provider's terms and applicable rights permit it.
 
 IndexedDB quota is browser-managed. Users can remove saved tracks from the library or clear the DSH webview's site data to reclaim storage.
 
@@ -58,6 +58,10 @@ npm pack --dry-run
 GitHub Actions runs syntax and package checks on pushes to the development branch and pull requests.
 
 ## Validation still required
+
+- Confirm that selecting a different queue item immediately pauses and detaches the previous audio source before resolving the next URL.
+- Confirm drag-and-drop reordering on mouse and touch-capable DSH layouts.
+- Test batch offline downloads; providers that deny CORS cannot be made offline by the client.
 
 - Validate playback, queue mutations, audio cache, lyric timing, fullscreen, keyboard shortcuts and DSH navigation in the actual desktop runtime.
 - Enhanced karaoke highlighting depends on provider timestamps; ordinary LRC remains line-synchronized.

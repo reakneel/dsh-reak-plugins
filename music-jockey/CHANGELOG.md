@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.3.0 — Single-canvas redesign and playback fixes
+- Remove the permanent sidebar, persistent queue column and Now Playing hero; add compact top tabs for Discover, Library and Queue.
+- Remove queue up/down controls and use drag handles for reordering.
+- Pause and detach the previous audio source immediately on track changes; invalidate stale URL requests and synchronize automatic next-track transitions.
+- Separate play history from saved-library entries so normal playback no longer creates streaming-only library items.
+- Add per-track and batch offline downloads for existing library entries through a same-origin DSH Host audio proxy (128 MiB per track); only successfully stored audio blobs are marked OFFLINE.
+- Improve narrow-width and zoomed-panel layout with responsive header, tabs and player wrapping.
+
+
 ## 3.2.0 — Dedicated music-app pages
 - Add persistent Discover, Your Library and Play Queue navigation views.
 - Move saved tracks, offline status and playlist actions into a first-class library page.
@@ -29,7 +38,7 @@
 - GROOVE Experience 2.0 — immersive adaptive music player for DSH with cinematic album atmosphere, live visualizer and responsive playback.
 
 ## Known limitations
-- Audio blobs can be saved from the browser only when the provider permits cross-origin access. When it does not, Music Jockey keeps streaming playback available and marks the track as streaming-only.
+- Offline downloads use the DSH Host proxy to avoid browser CORS limits, but remain subject to upstream availability, 128 MiB per-track limit, browser storage quota and provider terms.
 - Word-level karaoke highlighting requires enhanced LRC timestamps from the lyric provider. Ordinary LRC remains line-synchronized; no word timing is fabricated.
 - Offline playback is available only for successfully cached audio blobs. Provider URL expiry, DRM and provider retention terms remain authoritative.
 - Codec, sample rate, bit depth and production credits are shown only when the provider exposes verifiable metadata.
