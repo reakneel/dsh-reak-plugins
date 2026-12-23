@@ -256,6 +256,46 @@ function save() {
 
 // -------------------------------------------------------------------- routes
 
+/** Download provider audio on the Host side so browser CORS does not block offline caching. */
+async function downloadTrackAudio(source, id, br, res) {
+  const resolved = await trackUrl(source, id, br);
+  const upstream = await fetch(resolved.url, {
+    headers: { accept: 'audio/*,application/octet-stream;q=0.9,*/*;q=0.5', 'user-agent': 'DeepSeek-Harness music-jockey/1.1' },
+  });
+  if (!upstream.ok) throw new Error(`Audio provider HTTP ${upstream.status}`);
+  const contentType = upstream.headers.get('content-type') || 'audio/mpeg';
+  if (/text\/html|application\/json/i.test(contentType)) throw new Error('Audio provider returned a non-audio response');
+  const maxBytes = 128 * 1024 * 1024;
+  const declaredLength = Number(upstream.headers.get('content-length') || 0);
+  if (declaredLength > maxBytes) {
+    await upstream.body?.cancel().catch(() => {});
+    sendJson(res, 413, { error: 'Audio file exceeds the 128 MiB offline-cache limit' });
+    return;
+  }
+  if (!upstream.body) throw new Error('Audio provider returned an empty response');
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of upstream.body) {
+    const part = Buffer.from(chunk);
+    total += part.length;
+    if (total > maxBytes) {
+      await upstream.body.cancel().catch(() => {});
+      sendJson(res, 413, { error: 'Audio file exceeds the 128 MiB offline-cache limit' });
+      return;
+    }
+    chunks.push(part);
+  }
+  if (total === 0) throw new Error('Audio provider returned an empty audio file');
+  const body = Buffer.concat(chunks, total);
+  res.writeHead(200, {
+    'content-type': contentType,
+    'content-length': body.length,
+    'cache-control': 'no-store',
+    'x-music-quality': String(resolved.br || br || ''),
+  });
+  res.end(body);
+}
+
 /** GET endpoints: plain reads. POST endpoints: queue mutations with a CSRF guard. */
 const READS = {
   '/music-jockey/state': async (req, res) => sendJson(res, 200, snapshot()),
@@ -264,6 +304,7 @@ const READS = {
     sendJson(res, 200, { items });
   },
   '/music-jockey/url': async (req, res, query) => sendJson(res, 200, await trackUrl(query.get('source'), query.get('id'), query.get('br'))),
+  '/music-jockey/audio': async (req, res, query) => downloadTrackAudio(query.get('source'), query.get('id'), query.get('br'), res),
   '/music-jockey/pic': async (req, res, query) => sendJson(res, 200, await trackPic(query.get('source'), query.get('id'))),
   '/music-jockey/lyric': async (req, res, query) => sendJson(res, 200, await trackLyric(query.get('source'), query.get('id'))),
 };
