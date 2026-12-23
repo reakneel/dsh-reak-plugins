@@ -668,6 +668,7 @@ window.__ModuleLoader__.load({
       ".mjx-panel :where(button,input,select){font-family:inherit}",
       "@container (max-width:760px){.mjx-header{gap:8px!important;padding:9px 12px!important}.mjx-titlewrap{min-width:0!important}.mjx-tabs{order:3;flex-basis:100%;justify-content:stretch}.mjx-tab{flex:1;justify-content:center}.mjx-searchbar{order:4;flex-basis:100%;min-width:0!important}.mjx-player{gap:6px!important;padding:6px 9px!important}.mjx-track{min-width:0!important;max-width:none!important;flex:1}.mjx-attribution{display:none!important}}",
       "@media(max-width:680px){.mjx-header{gap:8px!important;padding:9px 12px!important;flex-wrap:wrap!important}.mjx-titlewrap{min-width:0!important;flex:1}.mjx-tabs{order:3;flex-basis:100%;justify-content:stretch}.mjx-tab{flex:1;justify-content:center;padding:7px 5px!important}.mjx-searchbar{order:4;flex-basis:100%;min-width:0!important}.mjx-searchbar .mjx-input{flex:1;min-width:90px}.mjx-body{overflow:hidden!important}.mjx-pagehead{padding:16px 14px 12px!important}.mjx-library-toolbar{padding:0 14px 12px!important;flex-wrap:wrap}.mjx-library-page-list,.mjx-queue-page-list{padding:0 8px 18px!important}.mjx-player{min-height:60px!important;max-height:66px!important;padding:5px 8px!important;gap:5px!important}.mjx-cover{width:36px!important;height:36px!important}.mjx-track{min-width:0!important}.mjx-track .mjx-name,.mjx-track .mjx-meta{max-width:32vw}.mjx-progress{flex:1 1 100px!important;width:auto!important;min-width:80px!important}.mjx-vol{display:none!important}.mjx-controls .mjx-iconbtn{width:28px!important;height:28px!important}.mjx-controls .mjx-play{width:34px!important;height:34px!important}}",
+      "@media(hover:none){.mjx-actions{opacity:1!important}}",
       "@media(prefers-reduced-motion:reduce){.mjx-panel *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}",
     ];
 
@@ -1526,8 +1527,23 @@ window.__ModuleLoader__.load({
               setDragIndex(-1);
             },
             onDragEnd: () => setDragIndex(-1),
+            onPointerUp: (event) => {
+              if (event.pointerType !== 'touch' || dragIndex < 0) return;
+              if (dragIndex !== index) queueAction('move', { index: dragIndex, to: index });
+              setDragIndex(-1);
+            },
+            onPointerCancel: () => setDragIndex(-1),
           },
-            h('span', { className: 'mjx-drag-handle', 'aria-hidden': true, title: 'Drag to reorder' }, '⠿'),
+            h('span', {
+              className: 'mjx-drag-handle', role: 'button', tabIndex: 0,
+              title: 'Drag to reorder', 'aria-label': 'Drag to reorder',
+              onPointerDown: (event) => {
+                if (event.pointerType === 'touch') {
+                  event.preventDefault();
+                  setDragIndex(index);
+                }
+              },
+            }, '⠿'),
             h('span', { className: 'mjx-index' }, index + 1),
             h('div', { className: 'mjx-main' },
               h('div', { className: `mjx-name${isCurrent ? ' mjx-currentname' : ''}` }, track.name),
