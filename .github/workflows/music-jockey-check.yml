@@ -1,0 +1,33 @@
+name: Music Jockey checks
+
+on:
+  pull_request:
+    paths:
+      - "music-jockey/**"
+      - ".github/workflows/music-jockey-check.yml"
+  push:
+    branches:
+      - "feat/music-jockey-v2-redesign"
+    paths:
+      - "music-jockey/**"
+      - ".github/workflows/music-jockey-check.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: music-jockey
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check index.js
+          node --check client.js
+      - name: Validate package metadata
+        run: |
+          node -e "const p=require('./package.json'); if (!p.name || !p.version || !p.exports) process.exit(1)"
+          npm pack --dry-run
