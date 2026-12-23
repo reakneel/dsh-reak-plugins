@@ -1168,12 +1168,14 @@ window.__ModuleLoader__.load({
         setCachingKeys((prev) => new Set(prev).add(key));
         try {
           await librarySaveTrack(track);
-          const data = await api(`url?source=${track.source}&id=${encodeURIComponent(track.id)}&br=${br}`);
-          if (!data?.url) throw new Error('Provider returned no playable URL');
-          const response = await fetch(data.url, { mode: 'cors', credentials: 'omit' });
-          if (!response.ok) throw new Error('Audio download HTTP ' + response.status);
+          const response = await fetch(API + `audio?source=${track.source}&id=${encodeURIComponent(track.id)}&br=${br}`, { credentials: 'same-origin' });
+          if (!response.ok) {
+            let reason = 'Audio download HTTP ' + response.status;
+            try { const data = await response.json(); if (data?.error) reason = data.error; } catch { /* non-JSON error */ }
+            throw new Error(reason);
+          }
           const blob = await response.blob();
-          await libraryPutAudio(track, blob, data.br ?? br);
+          await libraryPutAudio(track, blob, response.headers.get('x-music-quality') || br);
           await refreshLibrary();
         } catch (error) {
           if (!quiet) setNotice('Unable to save audio locally. The provider may block browser caching: ' + (error?.message || String(error)));
