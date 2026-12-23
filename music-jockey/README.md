@@ -26,7 +26,7 @@ The browser-side library uses IndexedDB stores for:
 
 Use the download icon beside a search result to save a track and its audio locally. Playing a track only writes play history; it no longer silently inserts a streaming-only item into the saved library. Playback checks the local audio store before resolving a new provider URL. Cached audio is played from a local Blob URL; otherwise the player streams from the provider. Saving is explicit so first playback does not trigger a second full network download. Existing saved metadata without audio can be downloaded from the Library page.
 
-The Library distinguishes **OFFLINE** tracks from **NOT DOWNLOADED** tracks and provides per-track plus batch offline download. Removing a library item deletes its local audio and metadata. Playlist creation and adding saved tracks to a playlist are supported; playlist renaming, reordering and import/export remain future work.
+The Library distinguishes **OFFLINE** tracks from **NOT DOWNLOADED** tracks and provides per-track plus batch offline download. The queue page uses native drag-and-drop reordering; numeric up/down controls are intentionally removed. Removing a library item deletes its local audio and metadata. Playlist creation and adding saved tracks to a playlist are supported; playlist renaming, reordering and import/export remain future work.
 
 ### Provider and browser constraints
 
