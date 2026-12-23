@@ -5,10 +5,12 @@ on:
   pull_request:
     paths:
       - "music-jockey/**"
+      - "tech-theme/**"
       - ".github/workflows/music-jockey-check.yml"
   push:
     branches:
       - "feat/music-jockey-v2-redesign"
+      - "fix/music-jockey-3.3-tech-theme-4.1.1"
     paths:
       - "music-jockey/**"
       - ".github/workflows/music-jockey-check.yml"
@@ -28,7 +30,12 @@ jobs:
         run: |
           node --check index.js
           node --check client.js
+          node --check ../tech-theme/index.js
+          node --check ../tech-theme/client.js
       - name: Validate package metadata
         run: |
           node -e "const p=require('./package.json'); if (!p.name || !p.version || !p.exports) process.exit(1)"
+          npm pack --dry-run
+          cd ../tech-theme
+          node -e "const fs=require('node:fs'); const p=require('./package.json'); if (p.version !== '4.1.1') process.exit(1); if (!p.files.includes('docs/DETAIL.md')) process.exit(1); if (!fs.existsSync('docs/DETAIL.md')) process.exit(1); for (const f of ['locale/zh.json','locale/en.json']) { const m=JSON.parse(fs.readFileSync(f,'utf8')).meta; if (!m.detail || !fs.existsSync(m.detail)) process.exit(1); }"
           npm pack --dry-run
