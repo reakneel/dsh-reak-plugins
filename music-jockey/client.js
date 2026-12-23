@@ -1027,10 +1027,6 @@ window.__ModuleLoader__.load({
       });
       const [detailsOpen, setDetailsOpen] = useState(false);
       const [settingsOpen, setSettingsOpen] = useState(false);
-      const [showQueue, setShowQueue] = useState(() => {
-        try { return window.localStorage.getItem('music-jockey.show-queue') !== 'off'; }
-        catch { return true; }
-      });
       const [customBackgroundUrl, setCustomBackgroundUrl] = useState(() => {
         try { return window.localStorage.getItem('music-jockey.background-url') || ''; }
         catch { return ''; }
@@ -1602,16 +1598,6 @@ window.__ModuleLoader__.load({
               h('div', { className: 'mjx-pagehead' }, h('div', null, h('div', { className: 'mjx-eyebrow' }, 'UP NEXT'), h('h2', null, t('nav.queue')), h('p', null, 'Drag tracks to reorder your listening session.')), h('span', { className: 'mjx-page-count' }, String(ps.queue.length) + ' TRACKS')),
               h('div', { className: 'mjx-queue-toolbar' }, h('span', null, 'PLAYING ORDER'), h('button', { type: 'button', className: 'mjx-button mjx-small', disabled: ps.queue.length === 0, onClick: () => queueAction('clear', {}) }, t('queue.clear'))),
               h('div', { className: 'mjx-queue-page-list' }, queueList()))),
-          false && showQueue && activeView === 'discover' && h('aside', { className: 'mjx-queue', 'aria-label': t('queue.title') },
-            h('div', { className: 'mjx-sectionhead' },
-              t('queue.title'),
-              h('span', { className: 'mjx-count' }, String(ps.queue.length)),
-              h('span', { className: 'mjx-spacer' }),
-              h('button', {
-                type: 'button', className: 'mjx-button mjx-small mjx-ghost',
-                disabled: ps.queue.length === 0, onClick: () => queueAction('clear', {}),
-              }, t('queue.clear'))),
-            h('div', { className: 'mjx-list' }, queueList())),
           !expanded && activeView === 'discover' && lyricSection()),
         notice !== null && h('div', { className: 'mjx-notice' },
           notice,
@@ -1741,9 +1727,6 @@ window.__ModuleLoader__.load({
             h('label', { className: 'mjx-setting-row' },
               h('span', null, 'Automatic lyric scrolling'),
               h('input', { type: 'checkbox', checked: autoScrollLyrics, onChange: (event) => setAutoScrollLyrics(event.target.checked) })),
-            h('label', { className: 'mjx-setting-row' },
-              h('span', null, 'Show request queue'),
-              h('input', { type: 'checkbox', checked: showQueue, onChange: (event) => setShowQueue(event.target.checked) }))),
           h('div', { className: 'mjx-settings-group' },
             h('div', { className: 'mjx-details-section' }, 'CUSTOM FULL PLAYER BACKGROUND'),
             h('input', {
