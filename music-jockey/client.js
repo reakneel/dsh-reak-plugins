@@ -1210,6 +1210,14 @@ window.__ModuleLoader__.load({
         } catch (error) { reportError(error); }
       }, [reportError]);
 
+      const saveTrackToLibrary = useCallback(async (track) => {
+        try {
+          await librarySaveTrack(track);
+          await refreshLibrary();
+          setNotice('Saved to your library. Download audio separately to make it available offline.');
+        } catch (error) { reportError(error); }
+      }, [refreshLibrary, reportError]);
+
       const cacheTrack = useCallback(async (track, quiet = false) => {
         const key = trackKey(track);
         if (!key || cachingKeys.has(key)) return;
@@ -1526,6 +1534,11 @@ window.__ModuleLoader__.load({
               h('div', { className: 'mjx-meta' },
                 `${track.artist.join(' / ')}${isCurrent ? ` · ${t('queue.now')}` : ''}`)),
             h('div', { className: 'mjx-actions' },
+              h('button', {
+                type: 'button', className: 'mjx-iconbtn',
+                title: 'Save to library', 'aria-label': 'Save to library',
+                onClick: () => saveTrackToLibrary(track),
+              }, '♡'),
               !isCurrent && h('button', {
                 type: 'button', className: 'mjx-button mjx-small mjx-ghost',
                 title: t('player.play'), onClick: () => queueAction('play', { index }),
