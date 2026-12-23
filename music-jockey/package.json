@@ -1,6 +1,6 @@
 {
   "name": "@local/music-jockey",
-  "version": "3.3.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
   "description": "Responsive single-canvas DSH music player with immediate track switching, drag-reorder queue and IndexedDB offline library.",
