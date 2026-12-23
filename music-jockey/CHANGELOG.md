@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.3.0 — Single-canvas redesign and playback fixes
+- Remove the permanent sidebar, persistent queue column and Now Playing hero; add compact top tabs for Discover, Library and Queue.
+- Remove queue up/down controls and use drag handles for reordering.
+- Pause and detach the previous audio source immediately on track changes; invalidate stale URL requests and synchronize automatic next-track transitions.
+- Separate play history from saved-library entries so normal playback no longer creates streaming-only library items.
+- Add per-track and batch offline downloads for existing library entries; only successfully stored audio blobs are marked OFFLINE.
+- Improve narrow-width and zoomed-panel layout with responsive header, tabs and player wrapping.
+
+
 ## 3.2.0 — Dedicated music-app pages
 - Add persistent Discover, Your Library and Play Queue navigation views.
 - Move saved tracks, offline status and playlist actions into a first-class library page.
