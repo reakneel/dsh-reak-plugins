@@ -279,7 +279,7 @@ async function downloadTrackAudio(source, id, br, res) {
     const part = Buffer.from(chunk);
     total += part.length;
     if (total > maxBytes) {
-      if (upstream.body) await upstream.body.cancel().catch(() => {});
+      // Returning from the async iterator closes the upstream stream.
       sendJson(res, 413, { error: 'Audio file exceeds the 128 MiB offline-cache limit' });
       return;
     }
