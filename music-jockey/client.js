@@ -845,7 +845,6 @@ window.__ModuleLoader__.load({
             .then((data) => {
               if (!stillCurrent() || !data || !data.url) return;
               commit({ picUrl: data.url });
-              librarySaveTrack(track, { picUrl: data.url }).catch(() => {});
             }).catch(() => {});
         };
         const fetchLyric = () => {
@@ -854,7 +853,6 @@ window.__ModuleLoader__.load({
               if (!stillCurrent()) return;
               const lyric = parseLyrics(data);
               commit({ lyric });
-              librarySaveTrack(track, { lyric }).catch(() => {});
             }).catch(() => {});
         };
         libraryGetTrack(key).then((cached) => {
@@ -1704,7 +1702,7 @@ window.__ModuleLoader__.load({
                   h('div', { className: 'mjx-main' },
                     h('div', { className: 'mjx-name' }, track.name),
                     h('div', { className: 'mjx-meta' }, (track.artist || []).join(' / ')),
-                    h('div', { className: 'mjx-library-status' }, track.cachedAudio ? 'OFFLINE · ' + (track.cachedBytes / 1048576).toFixed(1) + ' MB' : 'STREAMING ONLY')),
+                    h('div', { className: 'mjx-library-status' }, track.cachedAudio ? 'OFFLINE · ' + (track.cachedBytes / 1048576).toFixed(1) + ' MB' : 'NOT DOWNLOADED')),
                   h('div', { className: 'mjx-actions' },
                     h('button', { type: 'button', className: 'mjx-iconbtn', title: 'Play', 'aria-label': 'Play', onClick: () => playLibraryTrack(track) }, h(IconPlay)),
                     playlistItems[0] && h('button', { type: 'button', className: 'mjx-iconbtn', title: 'Add to ' + playlistItems[0].name, 'aria-label': 'Add to playlist', onClick: () => addToPlaylist(playlistItems[0].id, track.key) }, '+'),
