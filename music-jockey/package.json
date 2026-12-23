@@ -1,9 +1,9 @@
 {
   "name": "@local/music-jockey",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "private": true,
   "type": "module",
-  "description": "Purple Lounge music player for Cordis/DSH with dedicated discovery, library and queue views, synchronized lyrics and persistent local audio.",
+  "description": "Responsive single-canvas DSH music player with immediate track switching, drag-reorder queue and IndexedDB offline library.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
