@@ -1726,7 +1726,7 @@ window.__ModuleLoader__.load({
               h('input', { type: 'checkbox', checked: dynamicLighting, onChange: (event) => setDynamicLighting(event.target.checked) })),
             h('label', { className: 'mjx-setting-row' },
               h('span', null, 'Automatic lyric scrolling'),
-              h('input', { type: 'checkbox', checked: autoScrollLyrics, onChange: (event) => setAutoScrollLyrics(event.target.checked) })),
+              h('input', { type: 'checkbox', checked: autoScrollLyrics, onChange: (event) => setAutoScrollLyrics(event.target.checked) }))),
           h('div', { className: 'mjx-settings-group' },
             h('div', { className: 'mjx-details-section' }, 'CUSTOM FULL PLAYER BACKGROUND'),
             h('input', {
