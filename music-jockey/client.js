@@ -1047,10 +1047,10 @@ window.__ModuleLoader__.load({
           window.localStorage.setItem('music-jockey.dynamic-lighting', dynamicLighting ? 'on' : 'off');
           window.localStorage.setItem('music-jockey.listening-mode', listeningMode);
           window.localStorage.setItem('music-jockey.auto-scroll', autoScrollLyrics ? 'on' : 'off');
-          window.localStorage.setItem('music-jockey.show-queue', showQueue ? 'on' : 'off');
+          // Queue visibility is now controlled by the dedicated Queue page.
           window.localStorage.setItem('music-jockey.background-url', customBackgroundUrl);
         } catch { /* storage may be unavailable in embedded contexts */ }
-      }, [dynamicLighting, listeningMode, autoScrollLyrics, showQueue, customBackgroundUrl]);
+      }, [dynamicLighting, listeningMode, autoScrollLyrics, customBackgroundUrl]);
 
       // Extract and cache a compact ambient palette from the current cover.
       // CORS failures are isolated and always fall back to the neutral GROOVE theme.
