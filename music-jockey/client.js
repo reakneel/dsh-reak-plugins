@@ -868,7 +868,6 @@ window.__ModuleLoader__.load({
         loadSeq += 1;
         inflight = null;
         loadedKey = '';
-        if (audioKey === '' && audio.paused && !audio.src) return;
         audio.pause();
         if (localObjectUrl) { URL.revokeObjectURL(localObjectUrl); localObjectUrl = ''; }
         audio.removeAttribute('src');
