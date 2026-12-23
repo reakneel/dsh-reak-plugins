@@ -30,7 +30,7 @@ The Library distinguishes **OFFLINE** tracks from **NOT DOWNLOADED** tracks and 
 
 ### Provider and browser constraints
 
-Audio caching requires the provider to allow cross-origin audio fetches. Some providers may deny CORS, expire signed URLs, apply DRM, or prohibit local retention. In those cases, the save operation reports failure and normal streaming playback remains available. Music Jockey does not bypass DRM or provider access controls. Only cache audio where the provider's terms and applicable rights permit it.
+Offline downloads are fetched by the DSH Host through a same-origin route, avoiding browser CORS restrictions. Downloads are limited to 128 MiB per track. A provider may still reject Host-side requests, expire signed URLs, return a non-audio response, apply DRM, or prohibit local retention; those cases are reported as download failures and the track remains marked NOT DOWNLOADED. Music Jockey does not bypass DRM or provider access controls. Music Jockey does not bypass DRM or provider access controls. Only cache audio where the provider's terms and applicable rights permit it.
 
 IndexedDB quota is browser-managed. Users can remove saved tracks from the library or clear the DSH webview's site data to reclaim storage.
 
