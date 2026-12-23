@@ -1,6 +1,7 @@
 name: Music Jockey checks
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "music-jockey/**"
